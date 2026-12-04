@@ -72,7 +72,7 @@ section{padding-block:clamp(48px,7vw,88px)}
 .menu-btn{display:none;width:48px;height:48px;border:1px solid var(--line);background:var(--alley-3);color:var(--pin);cursor:pointer;align-items:center;justify-content:center}
 .menu-btn svg{width:24px;height:24px;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}
 @media (max-width:1399px){.bar>.phone{display:none}}
-@media (max-width:1360px){
+@media (max-width:1540px){
   .menu-btn{display:inline-flex}
   .nav{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;gap:0;background:var(--alley-2);border-bottom:2px solid var(--gold);padding:8px 20px 18px}
   .site-head.open .nav{display:flex}
@@ -533,7 +533,7 @@ section{padding-block:clamp(48px,7vw,88px)}
 .mem.wait .mono{background:var(--alley-3);color:var(--muted);border-color:var(--line)}
 
 
-/* team balancer (hidden page, open with #team-balancer) */
+/* team balancer (#team-balancer, in the menu) */
 .tb{--chol:#a01318;--chol-bg:#fbeceb;--pand:#17603a;--pand-bg:#e8f3ec;display:flex;flex-direction:column;gap:26px}
 .tb h2{font-size:clamp(1.25rem,2.6vw,1.6rem)}
 .tb-step{font:700 .9rem/1.2 var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-accent);margin-bottom:6px}
@@ -1021,7 +1021,7 @@ section{padding-block:clamp(48px,7vw,88px)}
 .rb-foot{display:grid;gap:4px;color:var(--muted);font-size:.92rem;border-left:3px solid var(--gold);padding-left:12px}
 .rb [hidden]{display:none!important}
 /* desktop menu: a little tighter so the extra Records link fits beside the club name */
-@media (min-width:1361px){.nav a{padding:10px 7px;letter-spacing:.09em}.nav a.join{padding:13px 16px}}
+@media (min-width:1541px){.nav a{padding:10px 7px;letter-spacing:.09em}.nav a.join{padding:13px 16px}}
 /* ── Season medals & virtual medals pages ── */
 .sm{display:grid;gap:clamp(36px,5vw,56px)}
 .sm > *{min-width:0}
@@ -1235,6 +1235,7 @@ section{padding-block:clamp(48px,7vw,88px)}
       <a href="#clash" data-go="clash">Cholan v Pandiyan</a>
       <a href="#crew" data-go="crew">Crew</a>
       <a href="#stats" data-go="stats">Stats</a>
+      <a href="#team-balancer" data-go="team-balancer">Team Balancer</a>
       <a href="#virtual-medals" data-go="virtual-medals">Medals</a>
       <a href="#season-medals" data-go="season-medals">Prizes &amp; MVP</a>
       <a href="#records" data-go="records">2025 Record Book</a>
@@ -2051,7 +2052,7 @@ section{padding-block:clamp(48px,7vw,88px)}
   </section>
 </div>
 
-<!-- ───────── TEAM BALANCER (not linked from the menu: open with #team-balancer) ───────── -->
+<!-- ───────── TEAM BALANCER (#team-balancer, linked from the menu and footer) ───────── -->
 <div class="page" data-page="team-balancer" hidden>
   <div class="page-title"><div class="wrap">
     <p class="label">Raavanaa League · Pick the sides</p>
@@ -2286,6 +2287,7 @@ section{padding-block:clamp(48px,7vw,88px)}
         <a href="#clash" data-go="clash">Cholan vs Pandiyan</a>
         <a href="#crew" data-go="crew">League crew</a>
         <a href="#stats" data-go="stats">Stat dashboard</a>
+        <a href="#team-balancer" data-go="team-balancer">Team balancer</a>
         <a href="#virtual-medals" data-go="virtual-medals">Virtual medals</a>
         <a href="#season-medals" data-go="season-medals">Prizes &amp; MVP</a>
         <a href="#records" data-go="records">2025 record book</a>
@@ -3412,7 +3414,7 @@ section{padding-block:clamp(48px,7vw,88px)}
     });
   })();
 
-  /* ── team balancer (#team-balancer, not linked from the menu) ──
+  /* ── team balancer (#team-balancer, linked from the menu and footer) ──
      Rates each bowler from GAMES: blinds count as bowled for the team (BLINDS floor per game).
      "Recent form" (the default) counts games from the last 4 league weeks twice.
      Teams are shown as pairs: row 1 Cholan v row 1 Pandiyan, and so on. Rows stay in the order picked. */
