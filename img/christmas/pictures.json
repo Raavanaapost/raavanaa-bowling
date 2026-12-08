@@ -1,0 +1,50 @@
+{
+ "hero": {
+  "prompt": "Wide, low view down a polished wooden ten-pin bowling lane at night. At the far end ten white pins with red neck stripes stand in their triangle, each pin wearing a tiny red Santa hat. Strings of warm white fairy lights and pine garlands with red and gold baubles hang above the lanes. The room is dim and festive, the lane glows. No people.",
+  "model": "gemini-3-pro-image",
+  "tries": 1,
+  "check": {
+   "photo_realistic": true,
+   "any_clear_face": false,
+   "any_text_or_logo": false,
+   "note": "Bowling pins wearing Santa hats on a decorated Christmas-themed bowling alley."
+  },
+  "made": "2026-12-08"
+ },
+ "pin-tree": {
+  "prompt": "A Christmas tree built from real white ten-pin bowling pins with red neck stripes, stacked in a tall triangle (four at the bottom, then three, two, one), wrapped in a thin string of warm fairy lights, a shining gold star on top, and a glossy red bowling ball at the base. Sitting on a polished wooden bowling lane with blurred festive lights behind. No people.",
+  "model": "gemini-3-pro-image",
+  "tries": 1,
+  "check": {
+   "photo_realistic": true,
+   "any_clear_face": false,
+   "any_text_or_logo": false,
+   "note": "A festive Christmas tree created by stacking bowling pins topped with a gold star on a bowling lane."
+  },
+  "made": "2026-12-08"
+ },
+ "ornaments": {
+  "prompt": "Close-up of a real pine Christmas tree branch hung with shiny glass baubles in red, gold and green, plus one small black glass bauble shaped like a bowling ball with three finger holes. Warm fairy lights glowing, soft golden bokeh behind. No people.",
+  "model": "gemini-3-pro-image",
+  "tries": 1,
+  "check": {
+   "photo_realistic": true,
+   "any_clear_face": false,
+   "any_text_or_logo": false,
+   "note": "A decorated Christmas tree sits in the foreground with an out-of-focus bowling alley in the background."
+  },
+  "made": "2026-12-08"
+ },
+ "party": {
+  "prompt": "A festive party table set up beside the bowling lanes: a red tablecloth, gold and red Christmas crackers, pine sprigs, candles in glass holders, plates of Christmas cookies, and two bowling balls with red ribbons tied as decorations. Lanes and fairy lights softly blurred behind. No people.",
+  "model": "gemini-3-pro-image",
+  "tries": 1,
+  "check": {
+   "photo_realistic": true,
+   "any_clear_face": false,
+   "any_text_or_logo": false,
+   "note": "A bowling alley lane decorated for Christmas with festive bowling balls, cookies, and lights."
+  },
+  "made": "2026-12-08"
+ }
+}
