@@ -1,9 +1,12 @@
 """Gemini picture robot for raavanaabowling.com (SURESH, 8 Dec 2026: realistic pictures, not drawings).
 Reads tools/pictures/requests.json and makes every picture whose file is missing (or that is named on the
-command line). Each picture is made with Gemini's image model, then checked by Gemini (no text, no logos,
-no clear faces). Up to 3 tries each. Writes img/<page>/<name>.jpg and img/<page>/pictures.json.
-Run by .github/workflows/pictures.yml (needs the GEMINI_API_KEY repository secret).
-requests.json: {"<page>": {"style": "...", "pictures": {"<name>": {"prompt": "...", "aspect": "16:9", "width": 1600}}}}
+command line). Each picture is made with Gemini's or OpenAI's (ChatGPT) image model, then checked by Gemini
+(photo-realistic, no text, no logos, no clear faces). Up to 3 tries each.
+The page's first engine writes img/<page>/<name>.jpg; any other engine writes img/<page>/<engine>/<name>.jpg
+(for side-by-side comparison). Each folder gets a pictures.json log.
+Run by .github/workflows/pictures.yml (needs GEMINI_API_KEY, and OPENAI_API_KEY for the openai engine).
+requests.json: {"<page>": {"engines": ["gemini", "openai"], "style": "...",
+                "pictures": {"<name>": {"prompt": "...", "aspect": "16:9", "width": 1600}}}}
 Usage: python3 tools/pictures/make_pictures.py [page/name ...]   (none = only missing ones)"""
 import base64, io, json, os, re, sys, time, urllib.error, urllib.request
 
@@ -12,6 +15,7 @@ REQ = os.path.join(ROOT, "tools", "pictures", "requests.json")
 API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 TEXT_MODEL = os.environ.get("GEMINI_TEXT_MODEL", "")
 IMAGE_MODEL = os.environ.get("GEMINI_IMAGE_MODEL", "")
+OPENAI_MODEL = os.environ.get("OPENAI_IMAGE_MODEL", "")
 BASE = ("Photo-realistic, like a high-end DSLR photograph with natural light and shallow depth of field. "
         "No text, no letters, no numbers, no logos, no signs, no watermark, no frame or border.")
 CHECK = """Look at this picture and answer only with JSON:
@@ -78,6 +82,50 @@ def make(prompt, aspect, key):
     return None, None
 
 
+def pick_openai(okey):
+    global OPENAI_MODEL
+    if OPENAI_MODEL: return
+    with urllib.request.urlopen(urllib.request.Request("https://api.openai.com/v1/models", headers={"Authorization": "Bearer " + okey}), timeout=60) as r:
+        ids = [m["id"] for m in json.load(r).get("data", [])]
+    imgs = [i for i in ids if i.startswith("gpt-image") and "mini" not in i] or [i for i in ids if i.startswith("gpt-image")]
+    def ver(n):
+        m = re.search(r"gpt-image-(\d+(?:\.\d+)?)", n)
+        return float(m.group(1)) if m else 0.0
+    imgs.sort(key=lambda n: (ver(n), not re.search(r"\d{4}-\d{2}-\d{2}", n)), reverse=True)
+    if not imgs: sys.exit("This OpenAI key can't use any gpt-image model. Models: " + ", ".join(sorted(ids)[:60]))
+    OPENAI_MODEL = imgs[0]
+    print(f"openai model: {OPENAI_MODEL}", flush=True)
+
+
+def make_openai(prompt, aspect, okey, tries=5):
+    w, h = (int(x) for x in aspect.split(":"))
+    size = "1536x1024" if w > h else "1024x1536" if h > w else "1024x1024"
+    body = {"model": OPENAI_MODEL, "prompt": prompt, "size": size, "quality": "high", "n": 1}
+    req = urllib.request.Request("https://api.openai.com/v1/images/generations", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "Authorization": "Bearer " + okey})
+    for t in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=400) as r:
+                d = json.load(r)
+            item = (d.get("data") or [{}])[0]
+            if item.get("b64_json"): return base64.b64decode(item["b64_json"]), "image/png"
+            if item.get("url"):
+                with urllib.request.urlopen(item["url"], timeout=120) as r2: return r2.read(), "image/png"
+            return None, None
+        except urllib.error.HTTPError as e:
+            msg = e.read().decode()[:600]
+            if e.code in (429, 500, 502, 503) and "insufficient_quota" not in msg and t < tries - 1:
+                print(f"  (OpenAI busy, {e.code}; waiting)", flush=True); time.sleep(min(15 * 2 ** t, 120)); continue
+            if "verif" in msg.lower():
+                sys.exit("OpenAI says the organization must be verified to use its image model (platform.openai.com > Settings > Organization > General > Verify). " + msg)
+            if "insufficient_quota" in msg or "billing" in msg.lower():
+                sys.exit("OpenAI says the account has no credit. Add credit at platform.openai.com > Settings > Billing. " + msg)
+            sys.exit(f"OpenAI said {e.code}: {msg}")
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            if t < tries - 1: time.sleep(min(15 * 2 ** t, 120)); continue
+            sys.exit(f"Could not reach OpenAI: {e}")
+
+
 def check(img, mime, key):
     body = {"contents": [{"role": "user", "parts": [{"inlineData": {"mimeType": mime, "data": base64.b64encode(img).decode()}}, {"text": CHECK}]}],
             "generationConfig": {"responseMimeType": "application/json", "temperature": 0}}
@@ -90,23 +138,32 @@ def check(img, mime, key):
 
 def main():
     key = os.environ.get("GEMINI_API_KEY", "")
-    if not key: sys.exit("GEMINI_API_KEY is not set. Add it under the repository's Settings > Secrets and variables > Actions.")
+    okey = os.environ.get("OPENAI_API_KEY", "")
     from PIL import Image
     reqs = json.load(open(REQ))
     named = set(sys.argv[1:])
     todo = []
     for page, spec in reqs.items():
-        for name, p in spec["pictures"].items():
-            path = os.path.join(ROOT, "img", page, name + ".jpg")
-            if (page + "/" + name) in named or (not named and not os.path.exists(path)):
-                todo.append((page, name, spec.get("style", ""), p, path))
+        engines = spec.get("engines", ["gemini"])
+        for i, eng in enumerate(engines):
+            folder = os.path.join(ROOT, "img", page) if i == 0 else os.path.join(ROOT, "img", page, eng)
+            for name, p in spec["pictures"].items():
+                path = os.path.join(folder, name + ".jpg")
+                if f"{page}/{name}" in named or f"{eng}:{page}/{name}" in named or (not named and not os.path.exists(path)):
+                    todo.append((eng, page, name, spec.get("style", ""), p, path))
     if not todo: print("Nothing to make."); return
+    engines_needed = {t[0] for t in todo}
+    if not key: sys.exit("GEMINI_API_KEY is not set (it is also used to check every picture). Add it under the repository's Settings > Secrets and variables > Actions.")
     pick_models(key)
-    for page, name, style, p, path in todo:
-        print(f"{page}/{name}:", flush=True)
+    if "openai" in engines_needed:
+        if not okey: sys.exit("OPENAI_API_KEY is not set. Add it under the repository's Settings > Secrets and variables > Actions.")
+        pick_openai(okey)
+    for eng, page, name, style, p, path in todo:
+        print(f"{eng}: {page}/{name}:", flush=True)
         prompt = p["prompt"] + "\n\nStyle: " + style + " " + BASE
         for attempt in range(1, 4):
-            img, mime = make(prompt, p.get("aspect", "16:9"), key)
+            if eng == "openai": img, mime = make_openai(prompt, p.get("aspect", "16:9"), okey)
+            else: img, mime = make(prompt, p.get("aspect", "16:9"), key)
             if not img:
                 print(f"  try {attempt}: no picture came back", flush=True); continue
             ok, r = check(img, mime, key)
@@ -117,13 +174,14 @@ def main():
                 w = p.get("width", 1600)
                 if im.width > w: im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
                 im.save(path, "JPEG", quality=82, optimize=True, progressive=True)
-                log_path = os.path.join(ROOT, "img", page, "pictures.json")
+                log_path = os.path.join(os.path.dirname(path), "pictures.json")
                 log = json.load(open(log_path)) if os.path.exists(log_path) else {}
-                log[name] = {"prompt": p["prompt"], "model": IMAGE_MODEL, "tries": attempt, "check": r, "made": time.strftime("%Y-%m-%d")}
+                log[name] = {"prompt": p["prompt"], "engine": eng, "model": OPENAI_MODEL if eng == "openai" else IMAGE_MODEL,
+                             "tries": attempt, "check": r, "made": time.strftime("%Y-%m-%d")}
                 json.dump(log, open(log_path, "w"), indent=1)
                 break
         else:
-            print(f"  {page}/{name}: no picture passed the check", flush=True)
+            print(f"  {eng}: {page}/{name}: no picture passed the check", flush=True)
 
 
 if __name__ == "__main__":

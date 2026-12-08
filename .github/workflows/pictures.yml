@@ -1,7 +1,7 @@
 name: Gemini pictures
-# Makes the realistic pictures listed in tools/pictures/requests.json with Google Gemini and saves them
+# Makes the realistic pictures listed in tools/pictures/requests.json with Google Gemini or OpenAI and saves them
 # under img/<page>/ on the same branch. Runs when that list (or the robot) is pushed on the "pictures"
-# branch, so nothing goes live until the branch is merged. Needs the GEMINI_API_KEY repository secret.
+# branch, so nothing goes live until the branch is merged. Needs the GEMINI_API_KEY (and OPENAI_API_KEY for openai) repository secrets.
 on:
   workflow_dispatch:
     inputs:
@@ -25,6 +25,7 @@ jobs:
       - name: Make the pictures
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: python3 tools/pictures/make_pictures.py ${{ github.event.inputs.redo }} $(cat tools/pictures/redo.txt 2>/dev/null)
       - name: Save them on this branch
         if: always()
