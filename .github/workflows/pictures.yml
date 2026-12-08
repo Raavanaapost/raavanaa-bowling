@@ -1,0 +1,37 @@
+name: Gemini pictures
+# Makes the realistic pictures listed in tools/pictures/requests.json with Google Gemini and saves them
+# under img/<page>/ on the same branch. Runs when that list (or the robot) is pushed on the "pictures"
+# branch, so nothing goes live until the branch is merged. Needs the GEMINI_API_KEY repository secret.
+on:
+  workflow_dispatch:
+    inputs:
+      redo:
+        description: "Pictures to make again, e.g. christmas/hero (blank = only missing ones)"
+        required: false
+  push:
+    branches: [pictures]
+    paths: [".github/workflows/pictures.yml", "tools/pictures/**"]
+permissions:
+  contents: write
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pillow
+      - name: Make the pictures
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 tools/pictures/make_pictures.py ${{ github.event.inputs.redo }} $(cat tools/pictures/redo.txt 2>/dev/null)
+      - name: Save them on this branch
+        if: always()
+        run: |
+          git config user.name "raavanaa-picture-robot"
+          git config user.email "actions@users.noreply.github.com"
+          git add img
+          if git diff --cached --quiet; then echo "No new pictures."; exit 0; fi
+          git commit -m "Gemini pictures"
+          git push origin HEAD:${GITHUB_REF_NAME}
