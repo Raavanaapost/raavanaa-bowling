@@ -1,0 +1,41 @@
+{
+ "hero": {
+  "prompt": "A bright, light-filled festive scene: a white mantel-style shelf and soft cream background decorated with a fresh pine garland, shiny red, gold and white glass Christmas baubles, warm fairy lights and a few white ten-pin bowling pins with red neck stripes standing among the decorations, plus one glossy red bowling ball. Soft snowflakes falling past a big bright window. Lots of empty light space in the centre and top for a title. High-key, white and cream background, cheerful. No people.",
+  "engine": "gemini",
+  "model": "gemini-3-pro-image",
+  "tries": 1,
+  "check": {
+   "photo_realistic": true,
+   "any_clear_face": false,
+   "any_text_or_logo": false,
+   "note": "A mantel decorated for Christmas with festive garland, ornaments, and bowling pins alongside a red bowling ball."
+  },
+  "made": "2026-12-17"
+ },
+ "garland": {
+  "prompt": "A long horizontal pine Christmas garland lying across a plain white background, seen from above: fresh green pine sprigs, red and gold glass baubles, small white bowling pins with red stripes, pinecones, red velvet ribbon bows and tiny warm fairy lights. Bright, clean, high-key white background with soft shadows. No people.",
+  "engine": "gemini",
+  "model": "gemini-3-pro-image",
+  "tries": 1,
+  "check": {
+   "photo_realistic": true,
+   "any_clear_face": false,
+   "any_text_or_logo": false,
+   "note": "A holiday garland decorated with bowling pins, red velvet bows, and ornaments on a white background."
+  },
+  "made": "2026-12-17"
+ },
+ "ornaments": {
+  "prompt": "Three shiny Christmas baubles, red, gold and white, hanging from thin gold ribbons against a bright white snowy background with soft bokeh lights. One bauble is a glossy black bowling ball with three finger holes and a red ribbon. Light, airy, high-key. No people.",
+  "engine": "gemini",
+  "model": "gemini-3-pro-image",
+  "tries": 1,
+  "check": {
+   "photo_realistic": true,
+   "any_clear_face": false,
+   "any_text_or_logo": false,
+   "note": "Holiday ornaments, including one designed like a bowling ball, hang from a snowy pine branch."
+  },
+  "made": "2026-12-17"
+ }
+}
