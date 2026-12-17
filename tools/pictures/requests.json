@@ -27,5 +27,28 @@
     "prompt": "A festive party table set up beside the bowling lanes: a red tablecloth, gold and red Christmas crackers, pine sprigs, candles in glass holders, plates of Christmas cookies, and two bowling balls with red ribbons tied as decorations. Lanes and fairy lights softly blurred behind. No people."
    }
   }
+ },
+ "moments": {
+  "engines": [
+   "gemini"
+  ],
+  "style": "Bright, airy, light Christmas mood: soft white and cream tones, daylight, gentle snow, touches of red, gold and pine green. Clean and cheerful, high-key photography with lots of light.",
+  "pictures": {
+   "hero": {
+    "aspect": "16:9",
+    "width": 1800,
+    "prompt": "A bright, light-filled festive scene: a white mantel-style shelf and soft cream background decorated with a fresh pine garland, shiny red, gold and white glass Christmas baubles, warm fairy lights and a few white ten-pin bowling pins with red neck stripes standing among the decorations, plus one glossy red bowling ball. Soft snowflakes falling past a big bright window. Lots of empty light space in the centre and top for a title. High-key, white and cream background, cheerful. No people."
+   },
+   "garland": {
+    "aspect": "21:9",
+    "width": 1800,
+    "prompt": "A long horizontal pine Christmas garland lying across a plain white background, seen from above: fresh green pine sprigs, red and gold glass baubles, small white bowling pins with red stripes, pinecones, red velvet ribbon bows and tiny warm fairy lights. Bright, clean, high-key white background with soft shadows. No people."
+   },
+   "ornaments": {
+    "aspect": "1:1",
+    "width": 900,
+    "prompt": "Three shiny Christmas baubles, red, gold and white, hanging from thin gold ribbons against a bright white snowy background with soft bokeh lights. One bauble is a glossy black bowling ball with three finger holes and a red ribbon. Light, airy, high-key. No people."
+   }
+  }
  }
 }
