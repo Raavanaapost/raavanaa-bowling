@@ -1183,27 +1183,28 @@ section{padding-block:clamp(48px,7vw,88px)}
 .gb-src ul{margin:0;padding-left:20px}
 .gb-src li{margin-bottom:6px;overflow-wrap:anywhere}
 .gb-src a{color:var(--crimson)}
-/* Kingpin Moments (#moments): holiday keepsake, the season week by week */
-.mo{color:#f3ead8;background:linear-gradient(180deg,#0e2a1d 0%,#0b1f17 50%,#06130d 100%)}
+/* Kingpin Moments (#moments): holiday keepsake, the season week by week (light Christmas look, SURESH 17 Dec 2026) */
+.mo{color:var(--pin);background:linear-gradient(180deg,#fbf8f2 0%,#fffdf8 40%,#f4f8fc 100%)}
 .mo-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
-.mo-hero{position:relative;overflow:hidden;padding:0 0 clamp(90px,12vw,140px);text-align:center}
-.mo-hero-img{position:relative;margin:0;height:min(64vh,620px);min-height:300px}
-.mo-hero-img img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
-.mo-hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,19,13,.35) 0%,rgba(6,19,13,.1) 30%,rgba(14,42,29,.55) 65%,#0e2a1d 100%)}
-.mo-in{position:relative;z-index:3;margin-top:-130px}
-@media (max-width:700px){.mo-hero-img{height:44vh}.mo-in{margin-top:-90px}}
-.mo-kicker{font:700 .95rem/1.3 var(--label);letter-spacing:.32em;text-transform:uppercase;color:var(--gold-hi)}
-.mo-title{margin-top:14px;font:900 clamp(2.6rem,10vw,5.8rem)/.98 var(--display);letter-spacing:.02em;text-shadow:0 4px 30px rgba(240,180,58,.25)}
-.mo-title .gold-text{display:block;background-image:linear-gradient(180deg,#fff3c4 5%,#ffd25a 45%,#d08a14 100%)}
-.mo-title small{display:block;margin-top:12px;font:700 clamp(1.2rem,4.4vw,2.3rem)/1.1 "Cinzel Decorative",var(--display);letter-spacing:.06em;color:#fff;-webkit-text-fill-color:#fff}
-.mo-tag{max-width:42ch;margin:22px auto 0;font-size:clamp(1.08rem,2.6vw,1.3rem);line-height:1.6;color:#e9dfc8}
+.mo-hero{position:relative;overflow:hidden;text-align:center;background:#fbf8f2}
+.mo-hero-bg{position:absolute;inset:0;margin:0}
+.mo-hero-bg img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.mo-hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 40%,rgba(255,253,248,.85) 0%,rgba(255,253,248,.55) 55%,rgba(255,253,248,0) 100%),linear-gradient(180deg,rgba(255,253,248,0) 80%,#fffdf8 100%)}
+.mo-in{position:relative;z-index:3;padding-top:clamp(70px,11vw,130px);padding-bottom:clamp(40px,6vw,70px)}
+@media (max-width:700px){.mo-hero-bg{position:relative;inset:auto;aspect-ratio:1376/768}.mo-hero-bg::after{background:linear-gradient(180deg,rgba(251,248,242,0) 65%,#fbf8f2 100%)}.mo-in{padding-top:6px}}
+.mo-kicker{font:700 .95rem/1.3 var(--label);letter-spacing:.32em;text-transform:uppercase;color:#1f7a47}
+.mo-title{margin-top:14px;font:900 clamp(2.6rem,10vw,5.8rem)/.98 var(--display);letter-spacing:.02em;color:#a01318}
+.mo-title .gold-text{display:block;background-image:linear-gradient(180deg,#d4262c 10%,#a01318 60%,#6e0b0f 100%)}
+.mo-title small{display:block;margin-top:12px;font:700 clamp(1.2rem,4.4vw,2.3rem)/1.1 "Cinzel Decorative",var(--display);letter-spacing:.06em;color:#1f5a3a;-webkit-text-fill-color:#1f5a3a}
+.mo-tag{max-width:42ch;margin:22px auto 0;font-size:clamp(1.08rem,2.6vw,1.3rem);line-height:1.6;color:#3d3128}
 .mo-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:760px;margin:30px auto 0}
-.mo-stats div{padding:14px 8px;border:1px solid rgba(240,180,58,.45);background:rgba(6,19,13,.55)}
-.mo-stats b{display:block;font:900 clamp(1.5rem,5vw,2.2rem)/1 var(--display);color:var(--gold-hi)}
-.mo-stats span{display:block;margin-top:6px;font:700 .78rem/1.2 var(--label);letter-spacing:.16em;text-transform:uppercase;color:#e0d6c0}
+.mo-stats div{padding:14px 8px;border:1px solid var(--gold);border-top:4px solid #c81e24;background:rgba(255,255,255,.92);box-shadow:0 8px 20px rgba(60,30,0,.08)}
+.mo-stats div:nth-child(2n){border-top-color:#1f7a47}
+.mo-stats b{display:block;font:900 clamp(1.5rem,5vw,2.2rem)/1 var(--display);color:#a01318}
+.mo-stats span{display:block;margin-top:6px;font:700 .78rem/1.2 var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
 @media (max-width:520px){.mo-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.mo-drift{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(50px,8vw,90px);z-index:3}
-.mo-body{position:relative;z-index:3;background:linear-gradient(180deg,#f7fbff 0,#fffdf8 120px);color:var(--pin);padding:clamp(30px,5vw,56px) 0 clamp(50px,7vw,80px)}
+.mo-garland{display:block;width:100%;max-width:1200px;height:clamp(70px,13vw,150px);margin:0 auto;object-fit:cover;object-position:50% 50%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.mo-body{position:relative;z-index:3;color:var(--pin);padding:clamp(24px,4vw,44px) 0 clamp(50px,7vw,80px)}
 .mo-body .head h2{color:var(--pin)}
 .mo-line{position:relative;display:grid;gap:clamp(22px,3.5vw,34px);max-width:900px;margin:0 auto;padding-left:34px}
 .mo-line::before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:3px;background:repeating-linear-gradient(180deg,#c81e24 0 14px,#fff 14px 20px,#1f7a47 20px 34px,#fff 34px 40px)}
@@ -1231,13 +1232,12 @@ section{padding-block:clamp(48px,7vw,88px)}
 .mo-pics .vid::after{content:"";position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(200,30,36,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7v10l8-5z' fill='%23fff'/%3E%3C/svg%3E") center/30px no-repeat;box-shadow:0 0 0 3px var(--gold-hi)}
 .mo-none{margin-top:10px;color:var(--muted);font-size:.95rem;font-style:italic}
 .mo-album{max-width:900px;margin:clamp(44px,6vw,70px) auto 0}
-.mo-share{position:relative;overflow:hidden;max-width:900px;margin:clamp(40px,6vw,64px) auto 0;padding:clamp(26px,4vw,40px);background:radial-gradient(120% 120% at 0% 0%,#1b4a35,#0b1f17);color:#f3ead8;border:2px solid var(--gold);text-align:center}
-.mo-share h3{font:900 1.5rem/1.2 var(--display);color:var(--gold-hi)}
-.mo-share p{margin-top:10px;color:#e0d6c0;font-size:1rem}
+.mo-share{position:relative;overflow:hidden;max-width:900px;margin:clamp(24px,4vw,40px) auto 0;padding:clamp(26px,4vw,40px);background:#fff;color:var(--pin);border:2px solid var(--gold);border-top:6px solid #c81e24;box-shadow:0 12px 30px rgba(60,30,0,.1);text-align:center}
+.mo-share .orn{display:block;width:110px;height:110px;margin:0 auto 10px;border-radius:50%;object-fit:cover;border:3px solid var(--gold)}
+.mo-share h3{font:900 1.5rem/1.2 var(--display);color:#a01318}
+.mo-share p{margin-top:10px;color:var(--muted);font-size:1rem}
 .mo-share-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}
-.mo-share-row .btn.ghost{color:var(--gold-hi);border-color:var(--gold-hi)}
-.mo-share-row .btn.ghost:hover{color:#1a1005}
-.mo-copied{min-height:1.4em;margin-top:10px;color:var(--gold-hi);font-weight:600}
+.mo-copied{min-height:1.4em;margin-top:10px;color:#1f7a47;font-weight:600}
 .mo-note{max-width:900px;margin:clamp(30px,4vw,44px) auto 0;text-align:center;color:var(--muted);font-size:1rem;line-height:1.6}
 .mo-note b{color:var(--crimson)}
 .mo-box{width:min(96vw,1100px);max-height:94vh;padding:0;border:0;background:transparent;overflow:visible}
@@ -1553,15 +1553,15 @@ section{padding-block:clamp(48px,7vw,88px)}
 <div class="page mo" data-page="moments" hidden>
   <canvas class="mo-snow" id="mo-snow" aria-hidden="true"></canvas>
   <section class="mo-hero">
-    <figure class="mo-hero-img"><img src="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-crowd.jpg" width="1600" height="1200" alt="Club members watching the lanes from the tables on league night"></figure>
+    <figure class="mo-hero-bg"><img src="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/hero.jpg" width="1376" height="768" alt=""></figure>
     <div class="wrap mo-in">
       <p class="mo-kicker">Raavanaa Bowling · Season 1</p>
       <h1 class="mo-title"><span class="gold-text">Kingpin Moments</span><small>Season 1 Together</small></h1>
       <p class="mo-tag">Every league night, every strike and every cheer from the tables. A holiday keepsake for the crew that made this season.</p>
       <div class="mo-stats" id="mo-stats"></div>
     </div>
-    <svg class="mo-drift" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52C120 20 210 60 330 40S560 6 690 36 930 66 1050 34 1170 30 1200 40V90H0z" fill="#e6f0fb" opacity=".55"/><path d="M0 66C140 42 260 78 400 58S640 34 780 58 1010 82 1200 56V90H0z" fill="#f7fbff"/></svg>
   </section>
+  <img class="mo-garland" src="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/garland.jpg" width="1584" height="672" alt="" loading="lazy">
   <section class="mo-body">
     <div class="wrap">
       <div class="head center"><p class="label" style="color:var(--crimson)">The season, week by week</p><h2>Our story so far</h2></div>
@@ -1572,8 +1572,9 @@ section{padding-block:clamp(48px,7vw,88px)}
         <div class="mo-pics" id="mo-album"></div>
       </div>
 
+      <img class="mo-garland" style="margin-top:clamp(36px,5vw,56px)" src="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/garland.jpg" width="1584" height="672" alt="" loading="lazy">
       <div class="mo-share">
-        <svg style="width:40px;height:40px;margin:0 auto 10px;display:block" viewBox="0 0 24 24" fill="none" stroke="#ffe08a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/></svg>
+        <img class="orn" src="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/ornaments.jpg" width="900" height="900" alt="" loading="lazy">
         <h3>Share the season</h3>
         <p>Send this page to the crew and family. Got a photo or video we missed? Send it to SURESH and it goes up here.</p>
         <div class="mo-share-row">
@@ -3795,7 +3796,7 @@ section{padding-block:clamp(48px,7vw,88px)}
     function make(any){ var r=Math.random()*2.6+1; return {x:Math.random()*W,y:any?Math.random()*H:-10,r:r,s:.4+r*.35,a:Math.random()*6.28,w:.01+Math.random()*.02,o:.5+Math.random()*.5,star:r>3.2}; }
     function size(){ var dpr=Math.min(window.devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
       var n=Math.round(Math.min(140,Math.max(50,W*H/10000))); while(flakes.length<n) flakes.push(make(true)); flakes.length=n; }
-    function draw(){ ctx.clearRect(0,0,W,H); ctx.fillStyle="#fff"; ctx.strokeStyle="#fff";
+    function draw(){ ctx.clearRect(0,0,W,H); ctx.fillStyle="#9fbcd8"; ctx.strokeStyle="#9fbcd8";
       flakes.forEach(function(f){ ctx.globalAlpha=f.o; if(f.star){ ctx.lineWidth=1.1; ctx.beginPath(); for(var k=0;k<3;k++){ var an=f.a+k*Math.PI/3, dx=Math.cos(an)*f.r*1.6, dy=Math.sin(an)*f.r*1.6; ctx.moveTo(f.x-dx,f.y-dy); ctx.lineTo(f.x+dx,f.y+dy); } ctx.stroke(); } else { ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283); ctx.fill(); } });
       ctx.globalAlpha=1; }
     function step(){ if(page.hidden){ running=false; return; }
