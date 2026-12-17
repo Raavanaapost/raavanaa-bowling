@@ -1183,6 +1183,74 @@ section{padding-block:clamp(48px,7vw,88px)}
 .gb-src ul{margin:0;padding-left:20px}
 .gb-src li{margin-bottom:6px;overflow-wrap:anywhere}
 .gb-src a{color:var(--crimson)}
+/* Kingpin Moments (#moments): holiday keepsake, the season week by week */
+.mo{color:#f3ead8;background:linear-gradient(180deg,#0e2a1d 0%,#0b1f17 50%,#06130d 100%)}
+.mo-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.mo-hero{position:relative;overflow:hidden;padding:0 0 clamp(90px,12vw,140px);text-align:center}
+.mo-hero-img{position:relative;margin:0;height:min(64vh,620px);min-height:300px}
+.mo-hero-img img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.mo-hero-img::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,19,13,.35) 0%,rgba(6,19,13,.1) 30%,rgba(14,42,29,.55) 65%,#0e2a1d 100%)}
+.mo-in{position:relative;z-index:3;margin-top:-130px}
+@media (max-width:700px){.mo-hero-img{height:44vh}.mo-in{margin-top:-90px}}
+.mo-kicker{font:700 .95rem/1.3 var(--label);letter-spacing:.32em;text-transform:uppercase;color:var(--gold-hi)}
+.mo-title{margin-top:14px;font:900 clamp(2.6rem,10vw,5.8rem)/.98 var(--display);letter-spacing:.02em;text-shadow:0 4px 30px rgba(240,180,58,.25)}
+.mo-title .gold-text{display:block;background-image:linear-gradient(180deg,#fff3c4 5%,#ffd25a 45%,#d08a14 100%)}
+.mo-title small{display:block;margin-top:12px;font:700 clamp(1.2rem,4.4vw,2.3rem)/1.1 "Cinzel Decorative",var(--display);letter-spacing:.06em;color:#fff;-webkit-text-fill-color:#fff}
+.mo-tag{max-width:42ch;margin:22px auto 0;font-size:clamp(1.08rem,2.6vw,1.3rem);line-height:1.6;color:#e9dfc8}
+.mo-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:760px;margin:30px auto 0}
+.mo-stats div{padding:14px 8px;border:1px solid rgba(240,180,58,.45);background:rgba(6,19,13,.55)}
+.mo-stats b{display:block;font:900 clamp(1.5rem,5vw,2.2rem)/1 var(--display);color:var(--gold-hi)}
+.mo-stats span{display:block;margin-top:6px;font:700 .78rem/1.2 var(--label);letter-spacing:.16em;text-transform:uppercase;color:#e0d6c0}
+@media (max-width:520px){.mo-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mo-drift{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:clamp(50px,8vw,90px);z-index:3}
+.mo-body{position:relative;z-index:3;background:linear-gradient(180deg,#f7fbff 0,#fffdf8 120px);color:var(--pin);padding:clamp(30px,5vw,56px) 0 clamp(50px,7vw,80px)}
+.mo-body .head h2{color:var(--pin)}
+.mo-line{position:relative;display:grid;gap:clamp(22px,3.5vw,34px);max-width:900px;margin:0 auto;padding-left:34px}
+.mo-line::before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:3px;background:repeating-linear-gradient(180deg,#c81e24 0 14px,#fff 14px 20px,#1f7a47 20px 34px,#fff 34px 40px)}
+.mo-wk{position:relative;padding:20px 22px;background:#fff;border:1px solid var(--line);border-top:4px solid #c81e24;box-shadow:0 8px 22px rgba(60,30,0,.08)}
+.mo-wk:nth-child(2n){border-top-color:#1f7a47}
+.mo-wk::before{content:"";position:absolute;left:-31px;top:22px;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8e,#c81e24 55%,#6e0b0f);box-shadow:0 0 0 3px #fffdf8,0 0 0 4px var(--gold)}
+.mo-wk:nth-child(2n)::before{background:radial-gradient(circle at 35% 30%,#7fe0a2,#1f7a47 55%,#0b3d1f)}
+.mo-wk.slim{padding:14px 18px}
+.mo-wk-top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px}
+.mo-wk h3{font:900 1.45rem/1.15 var(--display);color:var(--pin)}
+.mo-wk .d{font:700 .85rem/1.2 var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-accent)}
+.mo-res{margin-top:8px;font-size:1.06rem;line-height:1.55;color:var(--pin)}
+.mo-res b{color:#a01318}
+.mo-facts{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px;padding:0;list-style:none}
+.mo-facts li{padding:3px 10px;border:1px solid var(--line);background:#fbf5ea;font:600 .92rem/1.4 var(--body);color:var(--muted)}
+.mo-facts li b{color:var(--pin)}
+.mo-pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.mo-pics.n1{grid-template-columns:minmax(0,1fr)}
+.mo-pics.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:560px){.mo-pics{grid-template-columns:repeat(2,minmax(0,1fr))}.mo-pics .first{grid-column:1/-1}}
+.mo-pics button{all:unset;cursor:zoom-in;display:block;position:relative;aspect-ratio:4/3;overflow:hidden;background:#0b1f17;border:2px solid var(--gold)}
+.mo-pics button:focus-visible{outline:3px solid #c81e24;outline-offset:2px}
+.mo-pics img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.mo-pics button:hover img{transform:scale(1.04)}
+.mo-pics .vid::after{content:"";position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(200,30,36,.92) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 7v10l8-5z' fill='%23fff'/%3E%3C/svg%3E") center/30px no-repeat;box-shadow:0 0 0 3px var(--gold-hi)}
+.mo-none{margin-top:10px;color:var(--muted);font-size:.95rem;font-style:italic}
+.mo-album{max-width:900px;margin:clamp(44px,6vw,70px) auto 0}
+.mo-share{position:relative;overflow:hidden;max-width:900px;margin:clamp(40px,6vw,64px) auto 0;padding:clamp(26px,4vw,40px);background:radial-gradient(120% 120% at 0% 0%,#1b4a35,#0b1f17);color:#f3ead8;border:2px solid var(--gold);text-align:center}
+.mo-share h3{font:900 1.5rem/1.2 var(--display);color:var(--gold-hi)}
+.mo-share p{margin-top:10px;color:#e0d6c0;font-size:1rem}
+.mo-share-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px}
+.mo-share-row .btn.ghost{color:var(--gold-hi);border-color:var(--gold-hi)}
+.mo-share-row .btn.ghost:hover{color:#1a1005}
+.mo-copied{min-height:1.4em;margin-top:10px;color:var(--gold-hi);font-weight:600}
+.mo-note{max-width:900px;margin:clamp(30px,4vw,44px) auto 0;text-align:center;color:var(--muted);font-size:1rem;line-height:1.6}
+.mo-note b{color:var(--crimson)}
+.mo-box{width:min(96vw,1100px);max-height:94vh;padding:0;border:0;background:transparent;overflow:visible}
+.mo-box::backdrop{background:rgba(4,12,8,.92)}
+.mo-box figure{margin:0;display:grid;gap:10px;justify-items:center}
+.mo-box img,.mo-box video,.mo-box iframe{display:block;max-width:100%;max-height:80vh;border:2px solid var(--gold);background:#000}
+.mo-box iframe{width:min(96vw,960px);aspect-ratio:16/9;height:auto}
+.mo-box figcaption{color:#f3ead8;font-size:1.02rem;text-align:center}
+.mo-box figcaption small{display:block;color:var(--gold-hi);font:700 .8rem/1.4 var(--label);letter-spacing:.16em;text-transform:uppercase}
+.mo-box .x,.mo-box .nv{position:fixed;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:28px;width:48px;height:48px;border-radius:50%;cursor:pointer}
+.mo-box .x{top:14px;right:14px}
+.mo-box .nv{top:50%;margin-top:-24px}
+.mo-box .pv{left:10px}.mo-box .nx{right:10px}
 </style>
 
 
@@ -1478,6 +1546,51 @@ section{padding-block:clamp(48px,7vw,88px)}
     <button type="button" class="g-nav g-prev" aria-label="Previous picture">‹</button>
     <figure><img alt=""><figcaption></figcaption></figure>
     <button type="button" class="g-nav g-next" aria-label="Next picture">›</button>
+  </dialog>
+</div>
+
+<!-- ───────── KINGPIN MOMENTS (#moments): holiday keepsake, shared by link (not in the menu) ───────── -->
+<div class="page mo" data-page="moments" hidden>
+  <canvas class="mo-snow" id="mo-snow" aria-hidden="true"></canvas>
+  <section class="mo-hero">
+    <figure class="mo-hero-img"><img src="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-crowd.jpg" width="1600" height="1200" alt="Club members watching the lanes from the tables on league night"></figure>
+    <div class="wrap mo-in">
+      <p class="mo-kicker">Raavanaa Bowling · Season 1</p>
+      <h1 class="mo-title"><span class="gold-text">Kingpin Moments</span><small>Season 1 Together</small></h1>
+      <p class="mo-tag">Every league night, every strike and every cheer from the tables. A holiday keepsake for the crew that made this season.</p>
+      <div class="mo-stats" id="mo-stats"></div>
+    </div>
+    <svg class="mo-drift" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 52C120 20 210 60 330 40S560 6 690 36 930 66 1050 34 1170 30 1200 40V90H0z" fill="#e6f0fb" opacity=".55"/><path d="M0 66C140 42 260 78 400 58S640 34 780 58 1010 82 1200 56V90H0z" fill="#f7fbff"/></svg>
+  </section>
+  <section class="mo-body">
+    <div class="wrap">
+      <div class="head center"><p class="label" style="color:var(--crimson)">The season, week by week</p><h2>Our story so far</h2></div>
+      <div class="mo-line" id="mo-line"></div>
+
+      <div class="mo-album">
+        <div class="head center"><p class="label" style="color:var(--crimson)">From the club album</p><h2>Before and between the nights</h2></div>
+        <div class="mo-pics" id="mo-album"></div>
+      </div>
+
+      <div class="mo-share">
+        <svg style="width:40px;height:40px;margin:0 auto 10px;display:block" viewBox="0 0 24 24" fill="none" stroke="#ffe08a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5"/></svg>
+        <h3>Share the season</h3>
+        <p>Send this page to the crew and family. Got a photo or video we missed? Send it to SURESH and it goes up here.</p>
+        <div class="mo-share-row">
+          <a class="btn" id="mo-wa" href="https://wa.me/?text=" target="_blank" rel="noopener">WhatsApp</a>
+          <button class="btn ghost" id="mo-copy" type="button">Copy link</button>
+        </div>
+        <p class="mo-copied" id="mo-copied" role="status"></p>
+      </div>
+
+      <p class="mo-note">Want a photo of you taken down? Just tell SURESH.<br><b>Merry Christmas and happy holidays from Raavanaa Bowling!</b></p>
+    </div>
+  </section>
+  <dialog class="mo-box" id="mo-box" aria-label="Moment viewer">
+    <button type="button" class="x" aria-label="Close">✕</button>
+    <button type="button" class="nv pv" aria-label="Previous">‹</button>
+    <figure><div class="mo-media"></div><figcaption></figcaption></figure>
+    <button type="button" class="nv nx" aria-label="Next">›</button>
   </dialog>
 </div>
 
@@ -2307,7 +2420,7 @@ section{padding-block:clamp(48px,7vw,88px)}
 
 <script>
 (function(){
-  var PAGES=["home","about","clash","crew","stats","records","cross-lanes","rules","gallery","registration","season-medals","virtual-medals","team-balancer","winnings","join","gta-bowling"];
+  var PAGES=["home","about","clash","crew","stats","records","cross-lanes","rules","gallery","registration","season-medals","virtual-medals","team-balancer","winnings","join","gta-bowling","moments"];
   var head=document.getElementById("site-head"), btn=document.getElementById("menu-btn"), lane=document.getElementById("lane");
   function show(name, scroll){
     if(PAGES.indexOf(name)<0) name="home";
@@ -3586,6 +3699,112 @@ section{padding-block:clamp(48px,7vw,88px)}
       b.addEventListener("click",function(){ pick(b); });
       b.addEventListener("keydown",function(e){ if(e.key==="ArrowRight"||e.key==="ArrowLeft"){ var n=tabs[(k+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length]; pick(n); n.focus(); } });
     });
+  })();
+
+  /* ── Kingpin Moments (#moments): the season week by week, with photos and videos ──
+     To add photos for a week: put the photo in img/moments/ as <name>.jpg (about 1600px wide)
+     plus a small <name>-sm.jpg (about 720px), then add {img:"<name>", cap:"Caption"} under that week.
+     A YouTube video: {youtube:"https://youtu.be/XXXX", cap:"Caption"}.
+     Results, high games and strikes come from GAMES and TEAMS by themselves. */
+  var MOMENTS={
+    10:[{img:"wk10-crowd",cap:"The tables on their feet for every frame"},{img:"wk10-ready",cap:"Lining up the next shot"},{img:"wk10-watching",cap:"Eyes on the pins"},{img:"wk10-ball-return",cap:"Ready at the ball return"},{img:"wk10-lanes",cap:"The walk back after the shot"}]
+  };
+  /* club album: the gallery photos and videos from before and between league nights */
+  var ALBUM=[
+    {full:"{{RB_ASSETS}}g-selfie.webp",sm:"{{RB_ASSETS}}g-selfie-sm.webp",cap:"The crew, all together"},
+    {full:"{{RB_ASSETS}}g-crowd.webp",sm:"{{RB_ASSETS}}g-crowd-sm.webp",cap:"Every eye on the pins"},
+    {full:"{{RB_ASSETS}}g-jerseys.webp",sm:"{{RB_ASSETS}}g-jerseys-sm.webp",cap:"League night in Raavanaa orange"},
+    {full:"{{RB_ASSETS}}g-banner.webp",sm:"{{RB_ASSETS}}g-banner-sm.webp",cap:"Conquer the lane: out in the community"},
+    {full:"{{RB_ASSETS}}photo-1.webp",sm:"{{RB_ASSETS}}photo-1-sm.webp",cap:"All eyes on the scoreboard"},
+    {full:"{{RB_ASSETS}}g-team.webp",sm:"{{RB_ASSETS}}g-team-sm.webp",cap:"Getting ready before the first frame"},
+    {full:"{{RB_ASSETS}}photo-5.webp",sm:"{{RB_ASSETS}}photo-5-sm.webp",cap:"Ready to bowl in Raavanaa orange"}
+  ];
+  (function(){
+    var page=document.querySelector('[data-page="moments"]'), line=document.getElementById("mo-line"); if(!page||!line) return;
+    var IMG="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/", NAME={k:"Cholan",t:"Pandiyan"};
+    function fmt(n){ return String(n).replace(".5","½"); }
+    function night(w){
+      var tm=TEAMS[w]; if(!tm) return null;
+      var gs=GAMES.filter(function(r){return r.w===w;}).map(function(r){return r.g;}).filter(function(v,i,a){return a.indexOf(v)===i;});
+      var kw=0,tw=0;
+      gs.forEach(function(g){
+        var k=0,t=0,bl=BLINDS[w]||{};
+        GAMES.forEach(function(r){ if(r.w!==w||r.g!==g) return; var s=Math.max(r.s,bl[r.n]||0); if(tm.kings.indexOf(r.n)>=0) k+=s; else if(tm.titans.indexOf(r.n)>=0) t+=s; });
+        k+=dummyPins(w,g,tm.kings); t+=dummyPins(w,g,tm.titans);
+        if(k>t) kw++; else if(t>k) tw++; else { kw+=.5; tw+=.5; }
+      });
+      return {kw:kw,tw:tw,live:gs.length<6};
+    }
+    function best(rows,key){ var m=Math.max.apply(null,rows.map(function(r){return r[key];})); return {v:m,who:rows.filter(function(r){return r[key]===m;}).map(function(r){return r.n;}).filter(function(v,i,a){return a.indexOf(v)===i;})}; }
+    var items=[];
+    function media(m,label){
+      var it=m.youtube? {yt:m.youtube,cap:m.cap,label:label,sm:m.poster||""} : m.file? {file:m.file,poster:m.poster,cap:m.cap,label:label,sm:m.poster} : m.img? {full:IMG+m.img+".jpg",sm:IMG+m.img+"-sm.jpg",cap:m.cap,label:label} : {full:m.full,sm:m.sm,cap:m.cap,label:label};
+      items.push(it);
+      return '<button type="button" class="'+(it.full?"":"vid")+'" data-mo="'+(items.length-1)+'" aria-label="Open: '+esc(m.cap||label)+'"><img src="'+esc(it.sm)+'" alt="'+esc(m.cap||label)+'" loading="lazy"></button>';
+    }
+    function pics(list,label){
+      if(!list||!list.length) return "";
+      var n=list.length, cls=n===1?" n1":n===2?" n2":"";
+      return '<div class="mo-pics'+cls+'">'+list.map(function(m,i){ return media(m,label).replace('<button type="button" class="','<button type="button" class="'+(i===0&&n%2===1&&n>1?"first ":"")); }).join("")+'</div>';
+    }
+    var weeks=Object.keys(TEAMS).map(Number).filter(function(w){ return GAMES.some(function(r){return r.w===w;}); }).sort(function(a,b){return a-b;});
+    line.innerHTML=weeks.map(function(w){
+      var rows=GAMES.filter(function(r){return r.w===w;}), r=night(w), d=String(WEEKS[w]||"").replace(/,\s*\d{4}$/,"");
+      var res=!r? "" : r.live? (r.kw===r.tw? "All square, "+fmt(r.kw)+"–"+fmt(r.tw)+", with games still to bowl." : "<b>"+NAME[r.kw>r.tw?"k":"t"]+"</b> lead "+fmt(Math.max(r.kw,r.tw))+"–"+fmt(Math.min(r.kw,r.tw))+", with games still to bowl.")
+        : r.kw===r.tw? "The night was shared <b>"+fmt(r.kw)+"–"+fmt(r.tw)+"</b>." : "<b>"+NAME[r.kw>r.tw?"k":"t"]+"</b> won the night "+fmt(Math.max(r.kw,r.tw))+"–"+fmt(Math.min(r.kw,r.tw))+".";
+      var hg=best(rows,"s"), hx=best(rows,"x"), nb=rows.map(function(x){return x.n;}).filter(function(v,i,a){return a.indexOf(v)===i;}).length;
+      var ph=MOMENTS[w];
+      return '<article class="mo-wk'+(ph&&ph.length?"":" slim")+'"><div class="mo-wk-top"><h3>Week '+w+'</h3><span class="d">'+esc(d)+'</span></div>'+
+        '<p class="mo-res">'+res+'</p>'+
+        '<ul class="mo-facts"><li>High game <b>'+hg.v+'</b> '+esc(hg.who.join(", "))+'</li><li>Most strikes <b>'+hx.v+'</b> '+esc(hx.who.join(", "))+'</li><li><b>'+nb+'</b> bowlers</li></ul>'+
+        pics(ph,"Week "+w)+'</article>';
+    }).join("");
+    var alb=ALBUM.slice(); (typeof VIDEOS!=="undefined"?VIDEOS:[]).forEach(function(v){ alb.push({file:v.file,youtube:v.youtube,poster:v.poster,cap:v.title+(v.date?" · "+v.date:"")}); });
+    var ab=document.getElementById("mo-album"); if(ab) ab.outerHTML=pics(alb,"Club album");
+    /* season numbers for the top of the page */
+    var names=GAMES.map(function(x){return x.n;}).filter(function(v,i,a){return a.indexOf(v)===i;});
+    function stat(v,k){ return '<div><b>'+v.toLocaleString("en-CA")+'</b><span>'+k+'</span></div>'; }
+    document.getElementById("mo-stats").innerHTML=stat(weeks.length,"League nights")+stat(names.length,"Bowlers")+stat(sum(GAMES.map(function(x){return x.x;})),"Strikes")+stat(sum(GAMES.map(function(x){return x.s;})),"Pins");
+    /* viewer */
+    var box=document.getElementById("mo-box"), holder=box.querySelector(".mo-media"), cap=box.querySelector("figcaption"), at=0;
+    function yt(u){ var m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{6,})/); return m?"https://www.youtube-nocookie.com/embed/"+m[1]+"?autoplay=1":""; }
+    function go(k){
+      at=(k+items.length)%items.length; var it=items[at];
+      holder.innerHTML=it.full? '<img src="'+esc(it.full)+'" alt="'+esc(it.cap||"")+'">' : it.yt? '<iframe src="'+esc(yt(it.yt))+'" title="'+esc(it.cap||"")+'" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>' : '<video controls autoplay playsinline'+(it.poster?' poster="'+esc(it.poster)+'"':"")+' src="'+esc(it.file)+'"></video>';
+      cap.innerHTML='<small>'+esc(it.label)+'</small>'+esc(it.cap||"");
+    }
+    page.addEventListener("click",function(e){ var b=e.target.closest("[data-mo]"); if(!b||!box.showModal) return; go(+b.dataset.mo); box.showModal(); });
+    function shut(){ holder.innerHTML=""; box.close(); }
+    box.querySelector(".x").onclick=shut;
+    box.querySelector(".pv").onclick=function(){ go(at-1); };
+    box.querySelector(".nx").onclick=function(){ go(at+1); };
+    box.addEventListener("click",function(e){ if(e.target===box) shut(); });
+    box.addEventListener("close",function(){ holder.innerHTML=""; });
+    box.addEventListener("keydown",function(e){ if(e.key==="ArrowLeft") go(at-1); if(e.key==="ArrowRight") go(at+1); });
+    /* share */
+    var URL_="https://raavanaabowling.com/#moments", MSG="Kingpin Moments: our Season 1 together, week by week, with photos and videos. Merry Christmas, kingpins! ";
+    document.getElementById("mo-wa").href="https://wa.me/?text="+encodeURIComponent(MSG+URL_);
+    document.getElementById("mo-copy").addEventListener("click",function(){
+      var out=document.getElementById("mo-copied");
+      function done(){ out.textContent="Link copied. Paste it in the group chat!"; }
+      if(navigator.clipboard) navigator.clipboard.writeText(URL_).then(done,function(){ out.textContent=URL_; }); else out.textContent=URL_;
+    });
+    /* falling snow while the page is open */
+    var cv=document.getElementById("mo-snow"), ctx=cv.getContext("2d"), flakes=[], W=0, H=0, running=false;
+    var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function make(any){ var r=Math.random()*2.6+1; return {x:Math.random()*W,y:any?Math.random()*H:-10,r:r,s:.4+r*.35,a:Math.random()*6.28,w:.01+Math.random()*.02,o:.5+Math.random()*.5,star:r>3.2}; }
+    function size(){ var dpr=Math.min(window.devicePixelRatio||1,2); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+      var n=Math.round(Math.min(140,Math.max(50,W*H/10000))); while(flakes.length<n) flakes.push(make(true)); flakes.length=n; }
+    function draw(){ ctx.clearRect(0,0,W,H); ctx.fillStyle="#fff"; ctx.strokeStyle="#fff";
+      flakes.forEach(function(f){ ctx.globalAlpha=f.o; if(f.star){ ctx.lineWidth=1.1; ctx.beginPath(); for(var k=0;k<3;k++){ var an=f.a+k*Math.PI/3, dx=Math.cos(an)*f.r*1.6, dy=Math.sin(an)*f.r*1.6; ctx.moveTo(f.x-dx,f.y-dy); ctx.lineTo(f.x+dx,f.y+dy); } ctx.stroke(); } else { ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.283); ctx.fill(); } });
+      ctx.globalAlpha=1; }
+    function step(){ if(page.hidden){ running=false; return; }
+      flakes.forEach(function(f,i){ f.a+=f.w; f.y+=f.s; f.x+=Math.sin(f.a)*.6; if(f.y>H+10) flakes[i]=make(false); if(f.x>W+10) f.x=-10; if(f.x<-10) f.x=W+10; });
+      draw(); requestAnimationFrame(step); }
+    function start(){ if(page.hidden) return; size(); if(still){ draw(); return; } if(!running){ running=true; requestAnimationFrame(step); } }
+    addEventListener("resize",function(){ if(!page.hidden) size(); });
+    new MutationObserver(start).observe(page,{attributes:true,attributeFilter:["hidden"]});
+    start();
   })();
 
   /* ── team balancer (#team-balancer, linked from the menu and footer) ──
