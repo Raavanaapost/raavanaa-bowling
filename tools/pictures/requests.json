@@ -1,8 +1,7 @@
 {
  "christmas": {
   "engines": [
-   "gemini",
-   "openai"
+   "gemini"
   ],
   "style": "Cosy Christmas night mood: warm golden fairy lights, deep pine green and rich red, soft bokeh, a few falling snowflakes. Photographed inside a modern ten-pin bowling centre.",
   "pictures": {
