@@ -1498,12 +1498,30 @@ section{padding-block:clamp(48px,7vw,88px)}
   <section>
     <div class="wrap">
       <div class="g-tabs" role="tablist" aria-label="Gallery">
-        <button type="button" role="tab" id="gt-photos" aria-controls="gp-photos" aria-selected="true" data-gt="photos">Photos <span>8</span></button>
+        <button type="button" role="tab" id="gt-photos" aria-controls="gp-photos" aria-selected="true" data-gt="photos">Photos <span>14</span></button>
         <button type="button" role="tab" id="gt-videos" aria-controls="gp-videos" aria-selected="false" data-gt="videos" tabindex="-1">Videos <span id="g-vcount">0</span></button>
       </div>
       <div class="g-pane" id="gp-photos" role="tabpanel" aria-labelledby="gt-photos" data-gp="photos">
       <p class="g-hint">Tap a photo to see it large</p>
       <div class="g-grid">
+        <figure class="g-item wide"><button type="button" class="g-open" data-full="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-crowd.jpg" data-cap="The whole crew on its feet, week 10" aria-label="Open picture: The whole crew on its feet, week 10">
+          <img src="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-crowd-sm.jpg" width="1600" height="1200" alt="Club members watching the lanes from the tables" loading="lazy"></button>
+          <figcaption>The whole crew on its feet, week 10</figcaption></figure>
+        <figure class="g-item "><button type="button" class="g-open" data-full="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-ready.jpg" data-cap="Lining up the next shot" aria-label="Open picture: Lining up the next shot">
+          <img src="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-ready-sm.jpg" width="1600" height="1200" alt="A member holding his ball ready to bowl while others watch" loading="lazy"></button>
+          <figcaption>Lining up the next shot</figcaption></figure>
+        <figure class="g-item "><button type="button" class="g-open" data-full="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-watching.jpg" data-cap="Eyes on the pins" aria-label="Open picture: Eyes on the pins">
+          <img src="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-watching-sm.jpg" width="1600" height="1200" alt="Members standing by the tables watching a shot" loading="lazy"></button>
+          <figcaption>Eyes on the pins</figcaption></figure>
+        <figure class="g-item tall"><button type="button" class="g-open" data-full="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-ball-return.jpg" data-cap="Ready at the ball return" aria-label="Open picture: Ready at the ball return">
+          <img src="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-ball-return-sm.jpg" width="1253" height="1600" alt="Members at the ball return, one holding a ball" loading="lazy"></button>
+          <figcaption>Ready at the ball return</figcaption></figure>
+        <figure class="g-item "><button type="button" class="g-open" data-full="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-lanes.jpg" data-cap="The walk back after the shot" aria-label="Open picture: The walk back after the shot">
+          <img src="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-lanes-sm.jpg" width="1600" height="1199" alt="Members walking back from the lane" loading="lazy"></button>
+          <figcaption>The walk back after the shot</figcaption></figure>
+        <figure class="g-item "><button type="button" class="g-open" data-full="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-tables.jpg" data-cap="The tables, week 10" aria-label="Open picture: The tables, week 10">
+          <img src="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/wk10-tables-sm.jpg" width="1600" height="1200" alt="Members watching from the tables" loading="lazy"></button>
+          <figcaption>The tables, week 10</figcaption></figure>
         <figure class="g-item wide"><button type="button" class="g-open" data-full="{{RB_ASSETS}}g-crowd.webp" data-cap="Every eye on the pins" aria-label="Open picture: Every eye on the pins">
           <img src="{{RB_ASSETS}}g-crowd-sm.webp" width="1400" height="1050" alt="Club members and other bowlers watching a shot at the lanes" loading="lazy"></button>
           <figcaption>Every eye on the pins</figcaption></figure>
@@ -1568,8 +1586,9 @@ section{padding-block:clamp(48px,7vw,88px)}
       <div class="mo-line" id="mo-line"></div>
 
       <div class="mo-album">
-        <div class="head center"><p class="label" style="color:var(--crimson)">From the club album</p><h2>Before and between the nights</h2></div>
+        <div class="head center"><p class="label" style="color:var(--crimson)">From the club album</p><h2>Favourite moments</h2></div>
         <div class="mo-pics" id="mo-album"></div>
+        <p style="text-align:center;margin-top:22px"><a class="btn" href="#gallery" data-go="gallery">See every photo and video</a></p>
       </div>
 
       <img class="mo-garland" style="margin-top:clamp(36px,5vw,56px)" src="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/garland.jpg" width="1584" height="672" alt="" loading="lazy">
@@ -3708,18 +3727,14 @@ section{padding-block:clamp(48px,7vw,88px)}
      A YouTube video: {youtube:"https://youtu.be/XXXX", cap:"Caption"}.
      Results, high games and strikes come from GAMES and TEAMS by themselves. */
   var MOMENTS={
-    10:[{img:"wk10-crowd",cap:"The tables on their feet for every frame"},{img:"wk10-ready",cap:"Lining up the next shot"},{img:"wk10-watching",cap:"Eyes on the pins"},{img:"wk10-ball-return",cap:"Ready at the ball return"},{img:"wk10-lanes",cap:"The walk back after the shot"},{img:"wk10-tables",cap:"The whole crew watching"}]
+    10:[{img:"wk10-crowd",cap:"The tables on their feet for every frame"},{img:"wk10-ready",cap:"Lining up the next shot"},{img:"wk10-lanes",cap:"The walk back after the shot"}]
   };
   /* club album: the gallery photos and videos from before and between league nights */
   var ALBUM=[
     {full:"{{RB_ASSETS}}g-selfie.webp",sm:"{{RB_ASSETS}}g-selfie-sm.webp",cap:"The crew, all together"},
-    {full:"{{RB_ASSETS}}g-crowd.webp",sm:"{{RB_ASSETS}}g-crowd-sm.webp",cap:"Every eye on the pins"},
     {full:"{{RB_ASSETS}}g-jerseys.webp",sm:"{{RB_ASSETS}}g-jerseys-sm.webp",cap:"League night in Raavanaa orange"},
-    {full:"{{RB_ASSETS}}g-banner.webp",sm:"{{RB_ASSETS}}g-banner-sm.webp",cap:"Conquer the lane: out in the community"},
-    {full:"{{RB_ASSETS}}photo-1.webp",sm:"{{RB_ASSETS}}photo-1-sm.webp",cap:"All eyes on the scoreboard"},
-    {full:"{{RB_ASSETS}}g-team.webp",sm:"{{RB_ASSETS}}g-team-sm.webp",cap:"Getting ready before the first frame"},
-    {full:"{{RB_ASSETS}}photo-5.webp",sm:"{{RB_ASSETS}}photo-5-sm.webp",cap:"Ready to bowl in Raavanaa orange"}
-  ];
+    {full:"{{RB_ASSETS}}g-banner.webp",sm:"{{RB_ASSETS}}g-banner-sm.webp",cap:"Conquer the lane: out in the community"}
+  ];  /* a few favourites only; every photo and video is on the Gallery page (#gallery) */
   (function(){
     var page=document.querySelector('[data-page="moments"]'), line=document.getElementById("mo-line"); if(!page||!line) return;
     var IMG="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/moments/", NAME={k:"Cholan",t:"Pandiyan"};
@@ -3760,7 +3775,7 @@ section{padding-block:clamp(48px,7vw,88px)}
         '<ul class="mo-facts"><li>High game <b>'+hg.v+'</b> '+esc(hg.who.join(", "))+'</li><li>Most strikes <b>'+hx.v+'</b> '+esc(hx.who.join(", "))+'</li><li><b>'+nb+'</b> bowlers</li></ul>'+
         pics(ph,"Week "+w)+'</article>';
     }).join("");
-    var alb=ALBUM.slice(); (typeof VIDEOS!=="undefined"?VIDEOS:[]).forEach(function(v){ alb.push({file:v.file,youtube:v.youtube,poster:v.poster,cap:v.title+(v.date?" · "+v.date:"")}); });
+    var alb=ALBUM.slice(); (typeof VIDEOS!=="undefined"?VIDEOS.slice(0,1):[]).forEach(function(v){ alb.push({file:v.file,youtube:v.youtube,poster:v.poster,cap:v.title+(v.date?" · "+v.date:"")}); });
     var ab=document.getElementById("mo-album"); if(ab) ab.outerHTML=pics(alb,"Club album");
     /* season numbers for the top of the page */
     var names=GAMES.map(function(x){return x.n;}).filter(function(v,i,a){return a.indexOf(v)===i;});
