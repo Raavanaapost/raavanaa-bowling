@@ -17,6 +17,14 @@ const slug = s => clean(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-
 const eq = (a, b) => { a = String(a || ""); b = String(b || ""); if (a.length !== b.length) return false;
   let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i); return r === 0; };
 
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,100}\.[a-z]{2,24}$/i;
+async function sign(env, email) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode("member|" + env.ADMIN_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const b = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(email));
+  return [...new Uint8Array(b)].slice(0, 16).map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function sha(s) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, "0")).join(""); }
+
 export default {
   async fetch(req, env) {
     try { return await handle(req, env); }
@@ -46,6 +54,25 @@ async function handle(req, env) {
     if (p === "/api/check") return json({ ok: true, open: env.OPEN !== "0", partSize: PART });
     if (env.OPEN === "0" && !isAdmin) return json({ error: "Uploads are closed for now." }, 403);
 
+    // One-time sign-up: name + email. Returns a member pass the phone keeps.
+    if (p === "/api/signup" && req.method === "POST") {
+      const b = await req.json();
+      const name = clean(b.name, 40), email = String(b.email || "").trim().toLowerCase().slice(0, 120);
+      if (name.length < 2) return json({ error: "Please type your name." }, 400);
+      if (!EMAIL_RE.test(email)) return json({ error: "Please type a real email address." }, 400);
+      const k = "signups/" + (await sha(email)).slice(0, 32) + ".json";
+      const old = await B.get(k); const prev = old ? await old.json() : null;
+      await B.put(k, JSON.stringify({ name, email, phone: clean(b.phone, 30), first: prev?.first || new Date().toISOString(), last: new Date().toISOString(), visits: (prev?.visits || 0) + 1 }),
+        { httpMetadata: { contentType: "application/json" } });
+      return json({ ok: true, name, email, pass: await sign(env, email), back: !!prev });
+    }
+    let member = null;
+    if (["/api/start", "/api/part", "/api/done"].includes(p) && !isAdmin) {
+      const email = String(req.headers.get("x-email") || "").trim().toLowerCase();
+      if (!email || !eq(req.headers.get("x-pass"), await sign(env, email))) return json({ error: "Please sign up first (name and email).", signup: true }, 401);
+      member = email;
+    }
+
     if (p === "/api/start" && req.method === "POST") {
       const b = await req.json();
       const name = clean(b.name, 40), file = clean(b.file, 80), size = +b.size || 0;
@@ -56,7 +83,7 @@ async function handle(req, env) {
       const key = `inbox/${slug(name)}/${size}-${file.replace(/\s+/g, "_")}`;
       const have = await B.head(key);
       if (have && have.size === size) return json({ exists: true, key });
-      const meta = { name, note: clean(b.note, 300), file, at: new Date().toISOString(),
+      const meta = { name, email: member || "", note: clean(b.note, 300), file, at: new Date().toISOString(),
         taken: String(b.lastModified ? new Date(+b.lastModified).toISOString() : "") };
       const mpu = await B.createMultipartUpload(key, {
         httpMetadata: { contentType: (b.type || "application/octet-stream").slice(0, 60) }, customMetadata: meta });
@@ -87,6 +114,16 @@ async function handle(req, env) {
       } while (cursor);
       items.sort((a, b) => String(b.uploaded).localeCompare(String(a.uploaded)));
       return json({ count: items.length, bytes: items.reduce((s, i) => s + i.size, 0), items });
+    }
+    if (p === "/api/signups") {
+      const out = []; let cursor;
+      do {
+        const r = await B.list({ prefix: "signups/", cursor });
+        for (const o of r.objects) { const g = await B.get(o.key); if (g) out.push(await g.json()); }
+        cursor = r.truncated ? r.cursor : undefined;
+      } while (cursor);
+      out.sort((a, b) => String(a.first).localeCompare(String(b.first)));
+      return json({ count: out.length, members: out });
     }
     if (p === "/api/file") {
       const key = q.get("key") || "";
@@ -154,12 +191,25 @@ textarea{min-height:58px;resize:vertical;font-size:15px}
 .warn{display:none;background:#fff3f3;border:1.5px solid #f0c2c2;color:#8a1c1c;border-radius:12px;padding:12px;margin-bottom:14px;font-size:14px}
 .notes{color:var(--muted);font-size:13px;line-height:1.5;margin-top:18px;padding:0 6px}
 .notes b{color:var(--ink)}
+input[type=email]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid #e2d6c6;border-radius:12px;background:#fffdf9}
+.step{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:800;margin-bottom:10px}
+.who{background:#eef8f1;border:1.5px solid #b6dfc4;color:#14532d;border-radius:12px;padding:10px 12px;font-size:14px}.who a{color:#14532d}
 </style></head><body>
 <div class="hero"><small>RAAVANAA BOWLING · SEASON 1</small><h1>Share your bowling<br>photos &amp; videos</h1><p>Every strike, every laugh, every team photo 🎳</p></div>
 <main><div class="card">
  <div class="warn" id="warn"></div>
+ <div id="join">
+ <div class="step">Step 1 of 2 · Sign up once</div>
  <label for="nm">Your name</label>
  <input type="text" id="nm" autocomplete="name" placeholder="e.g. Myooran" maxlength="40">
+ <label for="em" style="margin-top:14px">Your email</label>
+ <input type="email" id="em" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="120">
+ <div class="hint">You only do this once on this phone. Your email tells us who sent each photo. It stays with the club and isn't shared.</div>
+ <button class="pick" id="joinBtn" type="button">✅ Sign up &amp; continue</button>
+ </div>
+ <div id="up" style="display:none">
+ <div class="step">Step 2 of 2 · Add your photos</div>
+ <div class="who">✓ Signed up as <b id="whoN"></b><br><span id="whoE"></span> · <a href="#" id="notMe">not you?</a></div>
  <label for="note" style="margin-top:14px">Anything to tell us? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
  <textarea id="note" maxlength="300" placeholder="Which week, who's in it, Christmas party…"></textarea>
  <div class="hint">Pick as many as you like. You can come back and add more any time.</div>
@@ -168,6 +218,7 @@ textarea{min-height:58px;resize:vertical;font-size:15px}
  <div class="sum" id="sum"></div>
  <ul class="list" id="list"></ul>
  <div class="done" id="done"></div>
+ </div>
 </div>
 <div class="notes">
  <b>Keep this page open</b> until every file shows ✓ — big videos can take a few minutes.<br>
@@ -178,10 +229,22 @@ textarea{min-height:58px;resize:vertical;font-size:15px}
 const $=s=>document.querySelector(s);
 const club=new URLSearchParams(location.search).get("c")||localStorage.getItem("rbClub")||"";
 if(club)localStorage.setItem("rbClub",club);
-$("#nm").value=localStorage.getItem("rbName")||"";
+$("#nm").value=localStorage.getItem("rbName")||"";$("#em").value=localStorage.getItem("rbEmail")||"";
+function view(){const ok=localStorage.getItem("rbPass");$("#join").style.display=ok?"none":"block";$("#up").style.display=ok?"block":"none";
+ if(ok){$("#whoN").textContent=localStorage.getItem("rbName");$("#whoE").textContent=localStorage.getItem("rbEmail")}}
+view();
+$("#notMe").onclick=e=>{e.preventDefault();localStorage.removeItem("rbPass");view()};
+$("#joinBtn").onclick=async()=>{const n=$("#nm").value.trim(),m=$("#em").value.trim();
+ if(n.length<2){warn("Please type your name.");$("#nm").focus();return}
+ if(!/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/i.test(m)){warn("Please type a real email address.");$("#em").focus();return}
+ const b=$("#joinBtn");b.disabled=true;b.textContent="Signing up…";
+ try{const r=await fetch("/api/signup",{method:"POST",headers:{"content-type":"application/json","x-club":club},body:JSON.stringify({name:n,email:m})});const d=await r.json();
+  if(!r.ok)throw new Error(d.error||"Sign-up failed");
+  localStorage.setItem("rbName",d.name);localStorage.setItem("rbEmail",d.email);localStorage.setItem("rbPass",d.pass);warn("");view();window.scrollTo(0,0)}
+ catch(e){warn(e.message)}finally{b.disabled=false;b.innerHTML="✅ Sign up &amp; continue"}};
 function warn(t){const w=$("#warn");w.textContent=t;w.style.display=t?"block":"none"}
 fetch("/api/check",{headers:{"x-club":club}}).then(r=>r.json()).then(d=>{if(d.error)warn(d.error);else if(!d.open)warn("Uploads are closed for now.")}).catch(()=>{});
-$("#pickBtn").onclick=()=>{const n=$("#nm").value.trim();if(n.length<2){warn("Please type your name first.");$("#nm").focus();return}warn("");localStorage.setItem("rbName",n);$("#files").click()};
+$("#pickBtn").onclick=()=>{warn("");$("#files").click()};
 $("#files").onchange=e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)queue(fs)};
 let Q=[],busy=0,total=0,good=0,skipped=0,failed=0;
 const fmt=b=>b>1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
@@ -195,7 +258,7 @@ function summary(){$("#sum").textContent=total?(good+skipped)+" of "+total+" don
 function pump(){while(busy<2&&Q.length){const j=Q.shift();busy++;send(j).finally(()=>{busy--;summary();pump();finish()})}}
 function finish(){if(busy||Q.length)return;const d=$("#done");d.style.display="block";
  d.innerHTML=failed?"Some files didn't go through. Tap a red one to try again.":"✓ Thank you! "+(good+skipped)+" file"+((good+skipped)==1?"":"s")+" received."+(skipped?" ("+skipped+" you'd already sent)":"")+"<br><span style='font-weight:400'>Got more? Tap the red button again.</span>"}
-async function api(path,opt={},tries=4){for(let i=0;;i++){try{const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),"x-club":club}});const d=await r.json();if(!r.ok){const e=new Error(d.error||("HTTP "+r.status));e.hard=r.status<500;throw e}return d}catch(e){if(e.hard||i>=tries-1)throw e;await new Promise(z=>setTimeout(z,1500*(i+1)))}}}
+async function api(path,opt={},tries=4){for(let i=0;;i++){try{const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),"x-club":club,"x-email":localStorage.getItem("rbEmail")||"","x-pass":localStorage.getItem("rbPass")||""}});const d=await r.json();if(!r.ok){const e=new Error(d.error||("HTTP "+r.status));e.hard=r.status<500;if(d.signup){localStorage.removeItem("rbPass");view()}throw e}return d}catch(e){if(e.hard||i>=tries-1)throw e;await new Promise(z=>setTimeout(z,1500*(i+1)))}}}
 async function send(j){const {f,li}=j,bar=li.querySelector(".bar i"),st=li.querySelector(".st");li.className="";st.textContent="0%";
  try{const s=await api("/api/start",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:localStorage.getItem("rbName"),note:$("#note").value,file:f.name,size:f.size,type:f.type,lastModified:f.lastModified})});
   if(s.exists){bar.style.width="100%";st.textContent="✓ had it";li.className="ok";skipped++;return}
@@ -217,9 +280,11 @@ h1{margin:0;font-size:20px}#s{opacity:.85;font-size:14px;margin-top:4px}.g{displ
 .c{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:12px}
 .c img,.c video{width:100%;height:150px;object-fit:cover;background:#ddd;display:block}.c .i{padding:7px}.c b{font-size:13px}.c a{color:#b3202e}
 .c .n{color:#6f625a;font-style:italic}</style></head><body>
-<header><h1>Bowling photo inbox</h1><div id="s">Loading…</div></header><div class="g" id="g"></div>
+<header><h1>Bowling photo inbox</h1><div id="s">Loading…</div><details style="margin-top:8px"><summary id="ms">Signed-up members</summary><ol id="ml" style="font-size:14px"></ol></details></header><div class="g" id="g"></div>
 <script>
 const k=new URLSearchParams(location.search).get("k")||"";
+fetch("/api/signups?k="+encodeURIComponent(k)).then(r=>r.json()).then(d=>{if(d.error)return;ms.textContent=d.count+" signed-up members";
+ for(const m of d.members){const li=document.createElement("li");li.textContent=m.name+" · "+m.email+" · since "+new Date(m.first).toLocaleDateString();ml.append(li)}});
 const u=key=>"/api/file?k="+encodeURIComponent(k)+"&key="+encodeURIComponent(key);
 fetch("/api/list?k="+encodeURIComponent(k)).then(r=>r.json()).then(d=>{if(d.error){s.textContent=d.error;return}
  s.textContent=d.count+" files · "+(d.bytes/1048576).toFixed(0)+" MB";
@@ -227,6 +292,6 @@ fetch("/api/list?k="+encodeURIComponent(k)).then(r=>r.json()).then(d=>{if(d.erro
   const m=v?document.createElement("video"):document.createElement("img");m.src=u(it.key)+(v?"#t=0.5":"");if(v){m.controls=true;m.preload="metadata"}else m.loading="lazy";
   c.append(m);const i=document.createElement("div");i.className="i";
   i.innerHTML="<b></b><br><span class=t></span><div class=n></div><a>download</a>";
-  i.querySelector("b").textContent=it.name||"?";i.querySelector(".t").textContent=new Date(it.uploaded).toLocaleString()+" · "+(it.size/1048576).toFixed(1)+" MB";
+  i.querySelector("b").textContent=(it.name||"?")+(it.email?" ("+it.email+")":"");i.querySelector(".t").textContent=new Date(it.uploaded).toLocaleString()+" · "+(it.size/1048576).toFixed(1)+" MB";
   i.querySelector(".n").textContent=it.note||"";const a=i.querySelector("a");a.href=u(it.key)+"&dl=1";c.append(i);g.append(c)}})
 </script></body></html>`;

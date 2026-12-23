@@ -1,7 +1,7 @@
 # Bowling photo & video drop box
 
 Cloudflare Worker `raavanaa-bowling-photos` (account of the club, workers.dev).
-Members open the link shared in WhatsApp (`/?c=<club code>`), type their name and add photos/videos.
+Members open the link shared in WhatsApp (`/?c=<club code>`), sign up once with name + email (stored in R2 `signups/`, phone keeps a signed pass), then add photos/videos.
 Files go to the private R2 bucket `raavanaa-bowling-photos` under `inbox/<name>/<size>-<file>`.
 Nothing is public. `/admin?k=<admin key>` lists everything for checking before anything goes on the site.
 
