@@ -1,0 +1,29 @@
+name: Test photo upload link
+on:
+  push:
+    branches: [test-photo-upload]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: End-to-end upload test (temporary test code, switched off after this run)
+        run: |
+          U=https://raavanaa-bowling-photos.otonus.workers.dev
+          C=throwaway-test-0c1e
+          curl -s -o /dev/null -w "page %{http_code}\n" $U/
+          curl -s $U/ | grep -o '<title>[^<]*'
+          curl -s -w " badcode %{http_code}\n" -H "x-club: nope" $U/api/check
+          curl -s -H "x-club: $C" $U/api/check; echo
+          head -c 15728640 /dev/urandom > big.bin; sha256sum big.bin
+          S=$(curl -s -H "x-club: $C" -H 'content-type: application/json' -d '{"name":"Claude Test","file":"test-clip.mp4","size":15728640,"type":"video/mp4","note":"test - will be deleted"}' $U/api/start); echo "$S"
+          KEY=$(echo "$S" | jq -r .key); ID=$(echo "$S" | jq -r .uploadId)
+          EK=$(jq -rn --arg k "$KEY" '$k|@uri'); EI=$(jq -rn --arg k "$ID" '$k|@uri')
+          head -c 10485760 big.bin > p1; tail -c 5242880 big.bin > p2
+          E1=$(curl -s -X PUT -H "x-club: $C" --data-binary @p1 "$U/api/part?key=$EK&id=$EI&n=1"); echo "$E1"
+          E2=$(curl -s -X PUT -H "x-club: $C" --data-binary @p2 "$U/api/part?key=$EK&id=$EI&n=2"); echo "$E2"
+          jq -n --arg k "$KEY" --arg i "$ID" --argjson a "$E1" --argjson b "$E2" '{key:$k,uploadId:$i,parts:[$a,$b]}' > done.json
+          curl -s -H "x-club: $C" -H 'content-type: application/json' -d @done.json $U/api/done; echo
+          echo "repeat:"; curl -s -H "x-club: $C" -H 'content-type: application/json' -d '{"name":"Claude Test","file":"test-clip.mp4","size":15728640,"type":"video/mp4"}' $U/api/start; echo
+          curl -s -o /dev/null -w "admin page %{http_code}\n" "$U/admin"
+          curl -s -w " list-without-admin-key %{http_code}\n" -H "x-club: $C" "$U/api/list"
+          for f in og hero; do curl -s -o /dev/null -w "$f %{http_code} %{content_type}\n" https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/upload/$f.jpg; done
