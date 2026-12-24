@@ -67,7 +67,7 @@ async function handle(req, env) {
       return json({ ok: true, name, email, pass: await sign(env, email), back: !!prev });
     }
     let member = null;
-    if (["/api/start", "/api/part", "/api/done", "/api/abort", "/api/mine", "/api/myfile", "/api/remove"].includes(p) && !isAdmin) {
+    if (["/api/xhr", "/api/start", "/api/part", "/api/done", "/api/abort", "/api/mine", "/api/myfile", "/api/remove"].includes(p) && !isAdmin) {
       const email = String(req.headers.get("x-email") || q.get("x-email") || "").trim().toLowerCase();
       if (!email || !eq(req.headers.get("x-pass") || q.get("x-pass"), await sign(env, email))) return json({ error: "Please sign up first (name and email).", signup: true }, 401);
       member = email;
@@ -102,6 +102,22 @@ async function handle(req, env) {
       return json({ ok: true, key: o.key, size: o.size });
     }
 
+    // Uppy XHRUpload: one raw PUT/POST per file (Workers accept up to 100 MB per request).
+    if (p === "/api/xhr" && (req.method === "POST" || req.method === "PUT")) {
+      const dec = h => { try { return decodeURIComponent(req.headers.get(h) || ""); } catch { return ""; } };
+      const file = clean(dec("x-file"), 80), size = +(req.headers.get("content-length") || 0), type = (req.headers.get("x-type") || req.headers.get("content-type") || "").slice(0, 60);
+      if (!OK_EXT.test(file) && !/^(image|video)\//.test(type)) return json({ error: "Only photos and videos, please." }, 415);
+      if (!size || size > 100 * 1024 * 1024) return json({ error: "That file is too big (95 MB max)." }, 413);
+      const sg = await B.get("signups/" + (await sha(member)).slice(0, 32) + ".json"); const who = sg ? await sg.json() : {};
+      const name = clean(who.name || member.split("@")[0], 40);
+      const key = `inbox/${slug(name)}/${size}-${file.replace(/\s+/g, "_")}`;
+      const have = await B.head(key);
+      if (have && have.size === size) return json({ exists: true, key });
+      const t = +req.headers.get("x-taken");
+      await B.put(key, req.body, { httpMetadata: { contentType: type || "application/octet-stream" },
+        customMetadata: { name, email: member, note: clean(dec("x-note"), 300), file, at: new Date().toISOString(), taken: t ? new Date(t).toISOString() : "" } });
+      return json({ ok: true, key, size });
+    }
     // A member can see and remove only their own files.
     const own = async key => { if (!String(key || "").startsWith("inbox/")) return null;
       const h = await B.head(key); return h && (isAdmin || (h.customMetadata?.email || "") === member) ? h : null; };
@@ -188,162 +204,106 @@ const PAGE = `<!doctype html><html lang="en"><head>
 <title>Share your bowling photos · Raavanaa Bowling</title>
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Share your bowling photos & videos 📸🎳">
-<meta property="og:description" content="Raavanaa Bowling Season 1 — add every photo and video you took, straight from your phone. No app, no sign-in.">
+<meta property="og:description" content="Raavanaa Bowling Season 1 — add every photo and video you took, straight from your phone.">
 <meta property="og:image" content="https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/upload/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#7a1420">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uppy@6.0.9/dist/uppy.min.css">
 <style>
 :root{--red:#b3202e;--deep:#7a1420;--gold:#e9b33c;--cream:#fbf6ec;--ink:#2a1a14;--muted:#6f625a;--green:#1f7a4a}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink)}
-.hero{position:relative;color:#fff;padding:34px 20px 30px;text-align:center;background:linear-gradient(180deg,rgba(60,8,14,.55),rgba(60,8,14,.88)),url(https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/upload/hero.jpg) center/cover}
+.hero{color:#fff;padding:30px 20px 28px;text-align:center;background:linear-gradient(180deg,rgba(60,8,14,.55),rgba(60,8,14,.88)),url(https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/upload/hero.jpg) center/cover}
 .hero small{letter-spacing:.18em;font-weight:700;color:var(--gold);font-size:12px}
-.hero h1{margin:8px 0 6px;font-family:Georgia,serif;font-size:30px;line-height:1.15}
-.hero p{margin:0;opacity:.92;font-size:15px}
-main{max-width:520px;margin:-14px auto 40px;padding:0 14px;position:relative}
-.card{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(60,20,10,.12);padding:20px}
+.hero h1{margin:8px 0 0;font-family:Georgia,serif;font-size:28px;line-height:1.15}
+main{max-width:560px;margin:-14px auto 30px;padding:0 12px;position:relative}
+.card{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(60,20,10,.12);padding:18px}
 label{display:block;font-weight:700;margin:4px 0 6px;font-size:15px}
-input[type=text],textarea{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid #e2d6c6;border-radius:12px;background:#fffdf9}
-textarea{min-height:58px;resize:vertical;font-size:15px}
+input,textarea{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid #e2d6c6;border-radius:12px;background:#fffdf9}
+textarea{min-height:54px;resize:vertical;font-size:15px}
 .hint{color:var(--muted);font-size:13px;margin:6px 0 14px}
-.pick{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:14px;padding:18px;font:inherit;font-size:19px;font-weight:800;color:#fff;background:var(--red);box-shadow:0 4px 0 var(--deep);cursor:pointer;margin-top:6px}
-.pick:active{transform:translateY(2px);box-shadow:0 2px 0 var(--deep)}
-.pick[disabled]{opacity:.5}
-#files{display:none}
-.pick.post{background:var(--green);box-shadow:0 4px 0 #14532d;margin-top:12px}
-.done.bad{background:#fff3f3;border-color:#f0c2c2;color:#8a1c1c}
-.sum{margin:16px 0 4px;font-weight:700;font-size:15px}
-.list{list-style:none;margin:0;padding:0}
-.list li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f0e6d8;font-size:14px}
-.list .th{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#eee;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px}
-.list .mid{flex:1;min-width:0}.list .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar{height:6px;background:#f0e6d8;border-radius:4px;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
-.st{font-size:12px;color:var(--muted);flex:none;min-width:54px;text-align:right}
-.ok .bar i{background:var(--green)}.ok .st{color:var(--green);font-weight:700}.bad .st{color:var(--red);font-weight:700}
-.done{display:none;text-align:center;background:#eef8f1;border:1.5px solid #b6dfc4;color:#14532d;border-radius:14px;padding:14px;margin-top:14px;font-weight:700}
-.warn{display:none;background:#fff3f3;border:1.5px solid #f0c2c2;color:#8a1c1c;border-radius:12px;padding:12px;margin-bottom:14px;font-size:14px}
-.notes{color:var(--muted);font-size:13px;line-height:1.5;margin-top:18px;padding:0 6px}
-.notes b{color:var(--ink)}
-.x{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid #e2d6c6;background:#fff;color:#8a1c1c;font-size:16px;font-weight:800;cursor:pointer;padding:0}
-.x:active{background:#fff3f3}.x[disabled]{opacity:.4}
-#mine{display:none;margin-top:18px}#mine summary{font-weight:700;font-size:15px;cursor:pointer}
-input[type=email]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid #e2d6c6;border-radius:12px;background:#fffdf9}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;border:0;border-radius:14px;padding:16px;font:inherit;font-size:18px;font-weight:800;color:#fff;background:var(--red);box-shadow:0 4px 0 var(--deep);cursor:pointer}
 .step{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:800;margin-bottom:10px}
-.who{background:#eef8f1;border:1.5px solid #b6dfc4;color:#14532d;border-radius:12px;padding:10px 12px;font-size:14px}.who a{color:#14532d}
+.who{background:#eef8f1;border:1.5px solid #b6dfc4;color:#14532d;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}.who a{color:#14532d}
+.warn{display:none;background:#fff3f3;border:1.5px solid #f0c2c2;color:#8a1c1c;border-radius:12px;padding:12px;margin-bottom:14px;font-size:14px}
+#posted{display:none;text-align:center;background:#eef8f1;border:1.5px solid #b6dfc4;color:#14532d;border-radius:14px;padding:16px;margin:12px 0;font-weight:700;font-size:16px}
+#posted big{display:block;font-size:24px;margin-bottom:4px}
+#drop{margin-top:12px}
+.uppy-Dashboard-inner{border-radius:14px!important;border-color:#e2d6c6!important}
+.uppy-StatusBar-actionBtn--upload{background:var(--green)!important;font-size:16px!important;font-weight:800!important;padding:10px 18px!important}
+#mine{margin-top:14px;font-size:14px}#mine summary{cursor:pointer;color:var(--muted);font-weight:700}
+#mineGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:10px}
+.m{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#f0e6d8;display:flex;align-items:center;justify-content:center;font-size:26px}
+.m img{width:100%;height:100%;object-fit:cover}
+.m button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:14px;line-height:26px;padding:0;cursor:pointer}
+.notes{color:var(--muted);font-size:13px;margin-top:14px;padding:0 6px;text-align:center}
 </style></head><body>
-<div class="hero"><small>RAAVANAA BOWLING · SEASON 1</small><h1>Share your bowling<br>photos &amp; videos</h1><p>Every strike, every laugh, every team photo 🎳</p></div>
+<div class="hero"><small>RAAVANAA BOWLING · SEASON 1</small><h1>Share your bowling<br>photos &amp; videos</h1></div>
 <main><div class="card">
  <div class="warn" id="warn"></div>
  <div id="join">
- <div class="step">Step 1 of 2 · Sign up once</div>
- <label for="nm">Your name</label>
- <input type="text" id="nm" autocomplete="name" placeholder="e.g. Myooran" maxlength="40">
- <label for="em" style="margin-top:14px">Your email</label>
- <input type="email" id="em" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="120">
- <div class="hint">You only do this once.</div>
- <button class="pick" id="joinBtn" type="button">✅ Sign up &amp; continue</button>
+  <div class="step">Step 1 of 2 · Sign up once</div>
+  <label for="nm">Your name</label>
+  <input type="text" id="nm" autocomplete="name" placeholder="e.g. Myooran" maxlength="40">
+  <label for="em" style="margin-top:14px">Your email</label>
+  <input type="email" id="em" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="120">
+  <div class="hint">You only do this once.</div>
+  <button class="btn" id="joinBtn" type="button">✅ Sign up &amp; continue</button>
  </div>
  <div id="up" style="display:none">
- <div class="step">Step 2 of 2 · Add your photos</div>
- <div class="who">✓ Signed up as <b id="whoN"></b><br><span id="whoE"></span> · <a href="#" id="notMe">not you?</a></div>
- <label for="note" style="margin-top:14px">Anything to tell us? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
- <textarea id="note" maxlength="300" placeholder="Which week, who's in it, Christmas party…"></textarea>
- <div class="hint">Pick your photos, then tap <b>Post</b>.</div>
- <button class="pick" id="pickBtn" type="button">📷 Choose photos &amp; videos</button>
- <input type="file" id="files" multiple accept="image/*,video/*">
- <button class="pick post" id="postBtn" type="button" style="display:none">⬆️ Post</button>
- <div class="sum" id="sum"></div>
- <ul class="list" id="list"></ul>
- <div class="done" id="done"></div>
- <details id="mine" open><summary>Already sent (<span id="mineN">0</span>) · tap ✕ to remove</summary><ul class="list" id="mineList"></ul></details>
+  <div class="step">Step 2 of 2 · Add your photos</div>
+  <div class="who">✓ <b id="whoN"></b> · <span id="whoE"></span> · <a href="#" id="notMe">not you?</a></div>
+  <label for="note">Anything to tell us? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+  <textarea id="note" maxlength="300" placeholder="Which week, who's in it…"></textarea>
+  <div id="posted"></div>
+  <div id="drop"></div>
+  <details id="mine" style="display:none"><summary>Your uploads (<span id="mineN">0</span>) · see or remove</summary><div id="mineGrid"></div></details>
  </div>
 </div>
-<div class="notes">
- After you tap Post, keep this page open until it says ✅ Posted.
-</div></main>
-<script>
+<div class="notes">After you tap Post, keep this page open until it says ✅ Posted.</div></main>
+<script type="module">
+import { Uppy, Dashboard, XHRUpload } from "https://cdn.jsdelivr.net/npm/uppy@6.0.9/dist/uppy.min.mjs";
 const $=s=>document.querySelector(s);
 const club=new URLSearchParams(location.search).get("c")||localStorage.getItem("rbClub")||"";
 if(club)localStorage.setItem("rbClub",club);
-$("#nm").value=localStorage.getItem("rbName")||"";$("#em").value=localStorage.getItem("rbEmail")||"";
+const auth=()=>({"x-club":club,"x-email":localStorage.getItem("rbEmail")||"","x-pass":localStorage.getItem("rbPass")||""});
+function warn(t){const w=$("#warn");w.textContent=t;w.style.display=t?"block":"none"}
 function view(){const ok=localStorage.getItem("rbPass");$("#join").style.display=ok?"none":"block";$("#up").style.display=ok?"block":"none";
- if(ok){$("#whoN").textContent=localStorage.getItem("rbName");$("#whoE").textContent=localStorage.getItem("rbEmail")}}
-view();
+ if(ok){$("#whoN").textContent=localStorage.getItem("rbName");$("#whoE").textContent=localStorage.getItem("rbEmail");loadMine()}}
+$("#nm").value=localStorage.getItem("rbName")||"";$("#em").value=localStorage.getItem("rbEmail")||"";
 $("#notMe").onclick=e=>{e.preventDefault();localStorage.removeItem("rbPass");view()};
 $("#joinBtn").onclick=async()=>{const n=$("#nm").value.trim(),m=$("#em").value.trim();
- if(n.length<2){warn("Please type your name.");$("#nm").focus();return}
- if(!/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/i.test(m)){warn("Please type a real email address.");$("#em").focus();return}
- const b=$("#joinBtn");b.disabled=true;b.textContent="Signing up…";
+ if(n.length<2){warn("Please type your name.");return}
+ if(!/^[^\\s@]+@[^\\s@]+\\.[a-z]{2,}$/i.test(m)){warn("Please type a real email address.");return}
  try{const r=await fetch("/api/signup",{method:"POST",headers:{"content-type":"application/json","x-club":club},body:JSON.stringify({name:n,email:m})});const d=await r.json();
   if(!r.ok)throw new Error(d.error||"Sign-up failed");
-  localStorage.setItem("rbName",d.name);localStorage.setItem("rbEmail",d.email);localStorage.setItem("rbPass",d.pass);warn("");view();window.scrollTo(0,0);loadMine()}
- catch(e){warn(e.message)}finally{b.disabled=false;b.innerHTML="✅ Sign up &amp; continue"}};
-function warn(t){const w=$("#warn");w.textContent=t;w.style.display=t?"block":"none"}
-fetch("/api/check",{headers:{"x-club":club}}).then(r=>r.json()).then(d=>{if(d.error)warn(d.error);else if(!d.open)warn("Uploads are closed for now.")}).catch(()=>{});
-$("#pickBtn").onclick=()=>{warn("");$("#done").style.display="none";$("#files").click()};
-$("#postBtn").onclick=()=>{warn("");post()};
-$("#files").onchange=e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)queue(fs)};
-let Q=[],P=[],busy=0,total=0,good=0,skipped=0,failed=0,posting=false;
-const fmt=b=>b>1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
-const isVid=(t,n)=>(t||"").startsWith("video")||/\\.(mp4|mov|m4v|3gp|webm|avi|mkv)$/i.test(n||"");
-function row(name,size,thumb,isV){const li=document.createElement("li");let th;
- if(thumb){th=document.createElement("img");th.className="th";th.src=thumb}else{th=document.createElement("div");th.className="th";th.textContent=isV?"🎬":"🖼️"}
- li.innerHTML='<div class="mid"><div class="nm"></div><div class="bar"><i></i></div></div><div class="st">waiting</div><button class="x" type="button" aria-label="Remove">✕</button>';li.prepend(th);
- li.querySelector(".nm").textContent=name+" · "+fmt(size);return li}
-function queue(fs){$("#done").style.display="none";for(const f of fs){const isV=isVid(f.type,f.name);
- const li=row(f.name,f.size,!isV&&/^image\\/(jpeg|png|webp|gif)/.test(f.type)?URL.createObjectURL(f):"",isV);
- const j={f,li,state:"wait"};li.querySelector(".x").onclick=e=>{e.stopPropagation();removeJob(j)};
- li.querySelector(".st").textContent="attached";$("#list").append(li);P.push(j)}
- attachUI()}
-// Attached files wait here until the member taps Post.
-function attachUI(){const b=$("#postBtn"),n=P.length;b.style.display=n?"flex":"none";
- b.textContent="⬆️ Post "+n+" file"+(n==1?"":"s");$("#pickBtn").innerHTML=n||busy||Q.length?"➕ Add more photos &amp; videos":"📷 Choose photos &amp; videos";
- if(!posting)$("#sum").textContent=n?n+" attached":""}
-function post(){if(!P.length)return;posting=true;for(const j of P){Q.push(j);total++;j.li.querySelector(".st").textContent="waiting"}P=[];attachUI();summary();pump()}
-async function removeJob(j){const li=j.li,st=li.querySelector(".st");
- if(P.includes(j)){P=P.filter(x=>x!==j);li.remove();attachUI();return}
- if(j.state==="wait"||j.state==="bad"){Q=Q.filter(x=>x!==j);if(j.state==="bad")failed--;total--;li.remove()}
- else if(j.state==="up"){j.cancel=true;st.textContent="removing…";return}
- else if(j.state==="ok"){st.textContent="removing…";li.querySelector(".x").disabled=true;
-  try{if(!j.had)await api("/api/remove",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:j.key})});
-   j.had?skipped--:good--;total--;li.remove()}catch(e){st.textContent="✓";li.querySelector(".x").disabled=false;warn("Couldn't remove it: "+e.message)}}
- summary();finish()}
-function summary(){if(!posting)return;$("#sum").textContent=total?"Posting… "+(good+skipped)+" of "+total+" sent"+(failed?" · "+failed+" failed (tap to retry)":""):""}
-function pump(){while(busy<2&&Q.length){const j=Q.shift();busy++;send(j).finally(()=>{busy--;summary();pump();finish()})}}
-function finish(){const d=$("#done");if(!posting||busy||Q.length)return;
- if(!total){posting=false;d.style.display="none";attachUI();return}
- d.style.display="block";
- if(failed){d.className="done bad";d.innerHTML="Some files didn't go through. Tap a red one to try again.";return}
- const n=good+skipped;d.className="done";
- d.innerHTML="<div style='font-size:22px'>✅ Posted!</div>"+n+" file"+(n==1?"":"s")+" sent. Thank you!"+(skipped?" ("+skipped+" you'd already sent)":"")+"<br><span style='font-weight:400'>Wrong one? Remove it under “Already sent” below.</span>";
- // Clear the posted files from the attach list; they now live under "Already sent".
- $("#list").innerHTML="";posting=false;total=good=skipped=failed=0;$("#sum").textContent="";attachUI();loadMine()}
-const auth=()=>({"x-club":club,"x-email":localStorage.getItem("rbEmail")||"","x-pass":localStorage.getItem("rbPass")||""});
-async function api(path,opt={},tries=4){for(let i=0;;i++){try{const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),...auth()}});const d=await r.json();if(!r.ok){const e=new Error(d.error||("HTTP "+r.status));e.hard=r.status<500;if(d.signup){localStorage.removeItem("rbPass");view()}throw e}return d}catch(e){if(e.hard||i>=tries-1)throw e;await new Promise(z=>setTimeout(z,1500*(i+1)))}}}
-async function send(j){const {f,li}=j,bar=li.querySelector(".bar i"),st=li.querySelector(".st");li.className="";st.textContent="0%";j.state="up";let s;
- const gone=async()=>{if(s&&s.uploadId)api("/api/abort",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:s.key,uploadId:s.uploadId})},1).catch(()=>{});total--;li.remove();j.state="gone"};
- try{s=await api("/api/start",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:localStorage.getItem("rbName"),note:$("#note").value,file:f.name,size:f.size,type:f.type,lastModified:f.lastModified})});
-  if(j.cancel){s.exists?0:0;if(s.exists){total--;li.remove();j.state="gone";return}return gone()}
-  if(s.exists){bar.style.width="100%";st.textContent="✓ had it";li.className="ok";skipped++;j.state="ok";j.had=true;j.key=s.key;return}
-  const P=s.partSize,n=Math.max(1,Math.ceil(f.size/P)),parts=[];
-  for(let k=0;k<n;k++){if(j.cancel)return gone();const blob=f.slice(k*P,Math.min(f.size,(k+1)*P));
-   const r=await api("/api/part?key="+encodeURIComponent(s.key)+"&id="+encodeURIComponent(s.uploadId)+"&n="+(k+1),{method:"PUT",body:blob});
-   parts.push({partNumber:r.partNumber,etag:r.etag});const pc=Math.round((k+1)/n*100);bar.style.width=pc+"%";st.textContent=pc+"%"}
-  if(j.cancel)return gone();
-  await api("/api/done",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:s.key,uploadId:s.uploadId,parts})});
-  st.textContent="✓";li.className="ok";good++;j.state="ok";j.key=s.key}
- catch(e){if(j.cancel)return gone();li.className="bad";st.textContent="retry ↻";failed++;j.state="bad";li.title=e.message;if(e.message&&e.hard)warn(e.message);
-  li.onclick=()=>{li.onclick=null;failed--;j.state="wait";Q.push(j);summary();pump()}}}
-// Files this member sent before (on any visit), each with its own ✕.
-async function loadMine(){if(!localStorage.getItem("rbPass"))return;try{const d=await api("/api/mine",{},2);const box=$("#mine"),ul=$("#mineList");ul.innerHTML="";
- box.style.display=d.items.length?"block":"none";$("#mineN").textContent=d.items.length;
- for(const it of d.items){const isV=isVid(it.type,it.file);const q=new URLSearchParams({key:it.key,...auth()});
-  const li=row(it.file||it.key.split("/").pop(),it.size,isV?"":"/api/myfile?"+q,isV);li.className="ok";li.querySelector(".bar i").style.width="100%";
-  const st=li.querySelector(".st");st.textContent="✓ sent";
-  li.querySelector(".x").onclick=async()=>{st.textContent="removing…";try{await api("/api/remove",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:it.key})});li.remove();
-   const n=ul.children.length;$("#mineN").textContent=n;if(!n)box.style.display="none"}catch(e){st.textContent="✓ sent";warn("Couldn't remove it: "+e.message)}};
-  ul.append(li)}}catch(e){}}
-loadMine();
-</script></body></html>`;
+  localStorage.setItem("rbName",d.name);localStorage.setItem("rbEmail",d.email);localStorage.setItem("rbPass",d.pass);warn("");view()}catch(e){warn(e.message)}};
+fetch("/api/check",{headers:{"x-club":club}}).then(r=>r.json()).then(d=>{if(d.error)warn(d.error)}).catch(()=>{});
+
+// Uppy: the standard open-source uploader (uppy.io). Files are only attached until the member taps Post.
+const uppy=new Uppy({autoProceed:false,restrictions:{maxFileSize:95*1024*1024,allowedFileTypes:["image/*","video/*",".heic",".heif",".mov",".mp4"]},
+ locale:{strings:{uploadXFiles:{0:"Post %{smart_count} file",1:"Post %{smart_count} files"},uploadXNewFiles:{0:"Post +%{smart_count} file",1:"Post +%{smart_count} files"},
+  dropPasteFiles:"%{browseFiles}",browseFiles:"📷 Tap to add photos & videos",uploadComplete:"Posted",exceedsSize:"%{file} is bigger than 95 MB. Please send a shorter clip."}}})
+ .use(Dashboard,{inline:true,target:"#drop",height:300,width:"100%",proudlyDisplayPoweredByUppy:false,hideProgressAfterFinish:true,showRemoveButtonAfterComplete:false,theme:"light"})
+ .use(XHRUpload,{endpoint:"/api/xhr",formData:false,limit:3,timeout:0,
+  headers:f=>({...auth(),"x-file":encodeURIComponent(f.name),"x-type":f.type||"","x-taken":String(f.data&&f.data.lastModified||""),"x-note":encodeURIComponent($("#note").value||"")})});
+uppy.on("upload",()=>{$("#posted").style.display="none";warn("")});
+uppy.on("complete",r=>{const ok=r.successful.length,bad=r.failed.length;
+ if(bad){warn(bad+" file"+(bad==1?"":"s")+" didn't go through. Tap Retry.");}
+ if(ok){const p=$("#posted");p.innerHTML="<big>✅ Posted!</big>"+ok+" file"+(ok==1?"":"s")+" sent. Thank you!";p.style.display="block";
+  for(const f of r.successful)uppy.removeFile(f.id);loadMine()}});
+uppy.on("upload-error",(f,e,res)=>{if(res&&res.status===401){localStorage.removeItem("rbPass");view()}});
+
+async function loadMine(){try{const r=await fetch("/api/mine",{headers:auth()});if(!r.ok)return;const d=await r.json();
+ const g=$("#mineGrid");g.innerHTML="";$("#mineN").textContent=d.items.length;$("#mine").style.display=d.items.length?"block":"none";
+ for(const it of d.items){const c=document.createElement("div");c.className="m";const isV=(it.type||"").startsWith("video");
+  if(isV)c.textContent="🎬";else{const i=document.createElement("img");i.loading="lazy";i.src="/api/myfile?"+new URLSearchParams({key:it.key,...auth()});c.append(i)}
+  c.title=it.file||"";const x=document.createElement("button");x.type="button";x.textContent="✕";x.setAttribute("aria-label","Remove");
+  x.onclick=async()=>{x.disabled=true;const r=await fetch("/api/remove",{method:"POST",headers:{...auth(),"content-type":"application/json"},body:JSON.stringify({key:it.key})});
+   if(r.ok){c.remove();const n=g.children.length;$("#mineN").textContent=n;if(!n)$("#mine").style.display="none"}else{x.disabled=false;warn("Couldn't remove it.")}};
+  c.append(x);g.append(c)}}catch(e){}}
+view();
+</script></body></html>
+`;
 
 // ======================================================================
 const ADMIN = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
