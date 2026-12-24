@@ -209,6 +209,8 @@ textarea{min-height:58px;resize:vertical;font-size:15px}
 .pick:active{transform:translateY(2px);box-shadow:0 2px 0 var(--deep)}
 .pick[disabled]{opacity:.5}
 #files{display:none}
+.pick.post{background:var(--green);box-shadow:0 4px 0 #14532d;margin-top:12px}
+.done.bad{background:#fff3f3;border-color:#f0c2c2;color:#8a1c1c}
 .sum{margin:16px 0 4px;font-weight:700;font-size:15px}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f0e6d8;font-size:14px}
@@ -245,9 +247,10 @@ input[type=email]{width:100%;font:inherit;font-size:17px;padding:12px 14px;borde
  <div class="who">✓ Signed up as <b id="whoN"></b><br><span id="whoE"></span> · <a href="#" id="notMe">not you?</a></div>
  <label for="note" style="margin-top:14px">Anything to tell us? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
  <textarea id="note" maxlength="300" placeholder="Which week, who's in it, Christmas party…"></textarea>
- <div class="hint">Pick as many as you like. You can come back and add more any time.</div>
+ <div class="hint">Pick as many as you like, check them, then tap the green <b>Post</b> button. Nothing is sent until you tap Post.</div>
  <button class="pick" id="pickBtn" type="button">📷 Choose photos &amp; videos</button>
  <input type="file" id="files" multiple accept="image/*,video/*">
+ <button class="pick post" id="postBtn" type="button" style="display:none">⬆️ Post</button>
  <div class="sum" id="sum"></div>
  <ul class="list" id="list"></ul>
  <div class="done" id="done"></div>
@@ -255,7 +258,7 @@ input[type=email]{width:100%;font:inherit;font-size:17px;padding:12px 14px;borde
  </div>
 </div>
 <div class="notes">
- <b>Keep this page open</b> until every file shows ✓ — big videos can take a few minutes.<br>
+ After you tap Post, <b>keep this page open</b> until it says ✅ Posted. Big videos can take a few minutes.<br>
  Photos are checked before anything goes on <b>raavanaabowling.com</b>, so nothing is posted straight away. Repeats are skipped automatically.<br>
  Please don't share photos of children here.
 </div></main>
@@ -278,9 +281,10 @@ $("#joinBtn").onclick=async()=>{const n=$("#nm").value.trim(),m=$("#em").value.t
  catch(e){warn(e.message)}finally{b.disabled=false;b.innerHTML="✅ Sign up &amp; continue"}};
 function warn(t){const w=$("#warn");w.textContent=t;w.style.display=t?"block":"none"}
 fetch("/api/check",{headers:{"x-club":club}}).then(r=>r.json()).then(d=>{if(d.error)warn(d.error);else if(!d.open)warn("Uploads are closed for now.")}).catch(()=>{});
-$("#pickBtn").onclick=()=>{warn("");$("#files").click()};
+$("#pickBtn").onclick=()=>{warn("");$("#done").style.display="none";$("#files").click()};
+$("#postBtn").onclick=()=>{warn("");post()};
 $("#files").onchange=e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)queue(fs)};
-let Q=[],busy=0,total=0,good=0,skipped=0,failed=0;
+let Q=[],P=[],busy=0,total=0,good=0,skipped=0,failed=0,posting=false;
 const fmt=b=>b>1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
 const isVid=(t,n)=>(t||"").startsWith("video")||/\\.(mp4|mov|m4v|3gp|webm|avi|mkv)$/i.test(n||"");
 function row(name,size,thumb,isV){const li=document.createElement("li");let th;
@@ -290,19 +294,31 @@ function row(name,size,thumb,isV){const li=document.createElement("li");let th;
 function queue(fs){$("#done").style.display="none";for(const f of fs){const isV=isVid(f.type,f.name);
  const li=row(f.name,f.size,!isV&&/^image\\/(jpeg|png|webp|gif)/.test(f.type)?URL.createObjectURL(f):"",isV);
  const j={f,li,state:"wait"};li.querySelector(".x").onclick=e=>{e.stopPropagation();removeJob(j)};
- $("#list").append(li);Q.push(j);total++}
- summary();pump()}
+ li.querySelector(".st").textContent="attached";$("#list").append(li);P.push(j)}
+ attachUI()}
+// Attached files wait here until the member taps Post.
+function attachUI(){const b=$("#postBtn"),n=P.length;b.style.display=n?"flex":"none";
+ b.textContent="⬆️ Post "+n+" file"+(n==1?"":"s");$("#pickBtn").innerHTML=n||busy||Q.length?"➕ Add more photos &amp; videos":"📷 Choose photos &amp; videos";
+ if(!posting)$("#sum").textContent=n?n+" attached · check them, tap ✕ to drop one, then Post":""}
+function post(){if(!P.length)return;posting=true;for(const j of P){Q.push(j);total++;j.li.querySelector(".st").textContent="waiting"}P=[];attachUI();summary();pump()}
 async function removeJob(j){const li=j.li,st=li.querySelector(".st");
+ if(P.includes(j)){P=P.filter(x=>x!==j);li.remove();attachUI();return}
  if(j.state==="wait"||j.state==="bad"){Q=Q.filter(x=>x!==j);if(j.state==="bad")failed--;total--;li.remove()}
  else if(j.state==="up"){j.cancel=true;st.textContent="removing…";return}
  else if(j.state==="ok"){st.textContent="removing…";li.querySelector(".x").disabled=true;
-  try{await api("/api/remove",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:j.key})});
+  try{if(!j.had)await api("/api/remove",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:j.key})});
    j.had?skipped--:good--;total--;li.remove()}catch(e){st.textContent="✓";li.querySelector(".x").disabled=false;warn("Couldn't remove it: "+e.message)}}
  summary();finish()}
-function summary(){$("#sum").textContent=total?(good+skipped)+" of "+total+" done"+(failed?" · "+failed+" failed (tap to retry)":""):""}
+function summary(){if(!posting)return;$("#sum").textContent=total?"Posting… "+(good+skipped)+" of "+total+" sent"+(failed?" · "+failed+" failed (tap to retry)":""):""}
 function pump(){while(busy<2&&Q.length){const j=Q.shift();busy++;send(j).finally(()=>{busy--;summary();pump();finish()})}}
-function finish(){const d=$("#done");if(busy||Q.length||!total){if(!total)d.style.display="none";return}d.style.display="block";
- d.innerHTML=failed?"Some files didn't go through. Tap a red one to try again.":"✓ Thank you! "+(good+skipped)+" file"+((good+skipped)==1?"":"s")+" received."+(skipped?" ("+skipped+" you'd already sent)":"")+"<br><span style='font-weight:400'>Wrong one? Tap ✕ to remove it. Got more? Tap the red button again.</span>"}
+function finish(){const d=$("#done");if(!posting||busy||Q.length)return;
+ if(!total){posting=false;d.style.display="none";attachUI();return}
+ d.style.display="block";
+ if(failed){d.className="done bad";d.innerHTML="Some files didn't go through. Tap a red one to try again.";return}
+ const n=good+skipped;d.className="done";
+ d.innerHTML="<div style='font-size:22px'>✅ Posted!</div>"+n+" file"+(n==1?"":"s")+" sent. Thank you!"+(skipped?" ("+skipped+" you'd already sent)":"")+"<br><span style='font-weight:400'>Wrong one? Remove it under “Already sent” below.</span>";
+ // Clear the posted files from the attach list; they now live under "Already sent".
+ $("#list").innerHTML="";posting=false;total=good=skipped=failed=0;$("#sum").textContent="";attachUI();loadMine()}
 const auth=()=>({"x-club":club,"x-email":localStorage.getItem("rbEmail")||"","x-pass":localStorage.getItem("rbPass")||""});
 async function api(path,opt={},tries=4){for(let i=0;;i++){try{const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),...auth()}});const d=await r.json();if(!r.ok){const e=new Error(d.error||("HTTP "+r.status));e.hard=r.status<500;if(d.signup){localStorage.removeItem("rbPass");view()}throw e}return d}catch(e){if(e.hard||i>=tries-1)throw e;await new Promise(z=>setTimeout(z,1500*(i+1)))}}}
 async function send(j){const {f,li}=j,bar=li.querySelector(".bar i"),st=li.querySelector(".st");li.className="";st.textContent="0%";j.state="up";let s;
