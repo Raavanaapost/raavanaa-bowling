@@ -212,9 +212,9 @@ const PAGE = `<!doctype html><html lang="en"><head>
 <style>
 :root{--red:#b3202e;--deep:#7a1420;--gold:#e9b33c;--cream:#fbf6ec;--ink:#2a1a14;--muted:#6f625a;--green:#1f7a4a}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--ink)}
-.hero{color:#fff;padding:30px 20px 28px;text-align:center;background:linear-gradient(180deg,rgba(60,8,14,.55),rgba(60,8,14,.88)),url(https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/upload/hero.jpg) center/cover}
+.hero{color:#fff;padding:22px 20px 26px;text-align:center;background:linear-gradient(180deg,rgba(60,8,14,.55),rgba(60,8,14,.88)),url(https://raw.githubusercontent.com/Raavanaapost/raavanaa-bowling/main/img/upload/hero.jpg) center/cover}
 .hero small{letter-spacing:.18em;font-weight:700;color:var(--gold);font-size:12px}
-.hero h1{margin:8px 0 0;font-family:Georgia,serif;font-size:28px;line-height:1.15}
+.hero h1{margin:6px 0 0;font-family:Georgia,serif;font-size:25px;line-height:1.15}
 main{max-width:560px;margin:-14px auto 30px;padding:0 12px;position:relative}
 .card{background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(60,20,10,.12);padding:18px}
 label{display:block;font-weight:700;margin:4px 0 6px;font-size:15px}
@@ -227,7 +227,11 @@ textarea{min-height:54px;resize:vertical;font-size:15px}
 .warn{display:none;background:#fff3f3;border:1.5px solid #f0c2c2;color:#8a1c1c;border-radius:12px;padding:12px;margin-bottom:14px;font-size:14px}
 #posted{display:none;text-align:center;background:#eef8f1;border:1.5px solid #b6dfc4;color:#14532d;border-radius:14px;padding:16px;margin:12px 0;font-weight:700;font-size:16px}
 #posted big{display:block;font-size:24px;margin-bottom:4px}
-#drop{margin-top:12px}
+#drop{margin-top:12px;display:none}#drop.on{display:block}
+.pick{position:relative;overflow:hidden;font-size:20px;padding:20px}.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.uppy-DashboardContent-bar,.uppy-Informer{display:none!important}
+.me{color:var(--muted);font-size:13px;text-align:center;margin-top:14px}.me a{color:var(--muted)}
+h2{margin:0 0 12px;font-size:19px}
 .uppy-Dashboard-inner{border-radius:14px!important;border-color:#e2d6c6!important}
 .uppy-StatusBar-actionBtn--upload{background:var(--green)!important;font-size:16px!important;font-weight:800!important;padding:10px 18px!important}
 #mine{margin-top:14px;font-size:14px}#mine summary{cursor:pointer;color:var(--muted);font-weight:700}
@@ -241,7 +245,7 @@ textarea{min-height:54px;resize:vertical;font-size:15px}
 <main><div class="card">
  <div class="warn" id="warn"></div>
  <div id="join">
-  <div class="step">Step 1 of 2 · Sign up once</div>
+  <h2>Sign up once</h2>
   <label for="nm">Your name</label>
   <input type="text" id="nm" autocomplete="name" placeholder="e.g. Myooran" maxlength="40">
   <label for="em" style="margin-top:14px">Your email</label>
@@ -250,16 +254,13 @@ textarea{min-height:54px;resize:vertical;font-size:15px}
   <button class="btn" id="joinBtn" type="button">✅ Sign up &amp; continue</button>
  </div>
  <div id="up" style="display:none">
-  <div class="step">Step 2 of 2 · Add your photos</div>
-  <div class="who">✓ <b id="whoN"></b> · <span id="whoE"></span> · <a href="#" id="notMe">not you?</a></div>
-  <label for="note">Anything to tell us? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
-  <textarea id="note" maxlength="300" placeholder="Which week, who's in it…"></textarea>
   <div id="posted"></div>
+  <label class="btn pick">📷 Add photos &amp; videos<input type="file" id="pick" multiple accept="image/*,video/*,.heic,.heif,.mov,.mp4"></label>
   <div id="drop"></div>
   <details id="mine" style="display:none"><summary>Your uploads (<span id="mineN">0</span>) · see or remove</summary><div id="mineGrid"></div></details>
+  <div class="me">Signed in as <span id="whoN"></span> · <a href="#" id="notMe">not you?</a></div>
  </div>
-</div>
-<div class="notes">After you tap Post, keep this page open until it says ✅ Posted.</div></main>
+</div></main>
 <script type="module">
 import { Uppy, Dashboard, XHRUpload } from "https://cdn.jsdelivr.net/npm/uppy@6.0.9/dist/uppy.min.mjs";
 const $=s=>document.querySelector(s);
@@ -268,7 +269,7 @@ if(club)localStorage.setItem("rbClub",club);
 const auth=()=>({"x-club":club,"x-email":localStorage.getItem("rbEmail")||"","x-pass":localStorage.getItem("rbPass")||""});
 function warn(t){const w=$("#warn");w.textContent=t;w.style.display=t?"block":"none"}
 function view(){const ok=localStorage.getItem("rbPass");$("#join").style.display=ok?"none":"block";$("#up").style.display=ok?"block":"none";
- if(ok){$("#whoN").textContent=localStorage.getItem("rbName");$("#whoE").textContent=localStorage.getItem("rbEmail");loadMine()}}
+ if(ok){$("#whoN").textContent=localStorage.getItem("rbName");loadMine()}}
 $("#nm").value=localStorage.getItem("rbName")||"";$("#em").value=localStorage.getItem("rbEmail")||"";
 $("#notMe").onclick=e=>{e.preventDefault();localStorage.removeItem("rbPass");view()};
 $("#joinBtn").onclick=async()=>{const n=$("#nm").value.trim(),m=$("#em").value.trim();
@@ -282,10 +283,16 @@ fetch("/api/check",{headers:{"x-club":club}}).then(r=>r.json()).then(d=>{if(d.er
 // Uppy: the standard open-source uploader (uppy.io). Files are only attached until the member taps Post.
 const uppy=new Uppy({autoProceed:false,restrictions:{maxFileSize:95*1024*1024,allowedFileTypes:["image/*","video/*",".heic",".heif",".mov",".mp4"]},
  locale:{strings:{uploadXFiles:{0:"Post %{smart_count} file",1:"Post %{smart_count} files"},uploadXNewFiles:{0:"Post +%{smart_count} file",1:"Post +%{smart_count} files"},
-  dropPasteFiles:"%{browseFiles}",browseFiles:"📷 Tap to add photos & videos",uploadComplete:"Posted",exceedsSize:"%{file} is bigger than 95 MB. Please send a shorter clip."}}})
- .use(Dashboard,{inline:true,target:"#drop",height:300,width:"100%",proudlyDisplayPoweredByUppy:false,hideProgressAfterFinish:true,showRemoveButtonAfterComplete:false,theme:"light"})
+  uploadComplete:"Posted",exceedsSize:"%{file} is bigger than 95 MB. Please send a shorter clip."}}})
+ .use(Dashboard,{inline:true,target:"#drop",height:340,width:"100%",proudlyDisplayPoweredByUppy:false,hideProgressAfterFinish:true,showRemoveButtonAfterComplete:false,theme:"light"})
  .use(XHRUpload,{endpoint:"/api/xhr",formData:false,limit:3,timeout:0,
-  headers:f=>({...auth(),"x-file":encodeURIComponent(f.name),"x-type":f.type||"","x-taken":String(f.data&&f.data.lastModified||""),"x-note":encodeURIComponent($("#note").value||"")})});
+  headers:f=>({...auth(),"x-file":encodeURIComponent(f.name),"x-type":f.type||"","x-taken":String(f.data&&f.data.lastModified||"")})});
+$("#pick").onchange=e=>{warn("");$("#posted").style.display="none";
+ for(const f of e.target.files){try{uppy.addFile({name:f.name,type:f.type,data:f,source:"Local"})}catch(err){if(!err.isRestriction&&!/already/i.test(err.message))warn(err.message)}}
+ e.target.value=""};
+uppy.on("restriction-failed",(f,err)=>warn(err.message));
+const show=()=>$("#drop").classList.toggle("on",uppy.getFiles().length>0);
+uppy.on("file-added",show);uppy.on("file-removed",show);
 uppy.on("upload",()=>{$("#posted").style.display="none";warn("")});
 uppy.on("complete",r=>{const ok=r.successful.length,bad=r.failed.length;
  if(bad){warn(bad+" file"+(bad==1?"":"s")+" didn't go through. Tap Retry.");}
@@ -302,29 +309,4 @@ async function loadMine(){try{const r=await fetch("/api/mine",{headers:auth()});
    if(r.ok){c.remove();const n=g.children.length;$("#mineN").textContent=n;if(!n)$("#mine").style.display="none"}else{x.disabled=false;warn("Couldn't remove it.")}};
   c.append(x);g.append(c)}}catch(e){}}
 view();
-</script></body></html>
-`;
-
-// ======================================================================
-const ADMIN = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bowling uploads · admin</title><meta name="robots" content="noindex">
-<style>body{font-family:system-ui,sans-serif;margin:0;background:#f6f1e8;color:#2a1a14}header{background:#7a1420;color:#fff;padding:16px}
-h1{margin:0;font-size:20px}#s{opacity:.85;font-size:14px;margin-top:4px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding:12px}
-.c{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:12px}
-.c img,.c video{width:100%;height:150px;object-fit:cover;background:#ddd;display:block}.c .i{padding:7px}.c b{font-size:13px}.c a{color:#b3202e}
-.c .n{color:#6f625a;font-style:italic}</style></head><body>
-<header><h1>Bowling photo inbox</h1><div id="s">Loading…</div><details style="margin-top:8px"><summary id="ms">Signed-up members</summary><ol id="ml" style="font-size:14px"></ol></details></header><div class="g" id="g"></div>
-<script>
-const k=new URLSearchParams(location.search).get("k")||"";
-fetch("/api/signups?k="+encodeURIComponent(k)).then(r=>r.json()).then(d=>{if(d.error)return;ms.textContent=d.count+" signed-up members";
- for(const m of d.members){const li=document.createElement("li");li.textContent=m.name+" · "+m.email+" · since "+new Date(m.first).toLocaleDateString();ml.append(li)}});
-const u=key=>"/api/file?k="+encodeURIComponent(k)+"&key="+encodeURIComponent(key);
-fetch("/api/list?k="+encodeURIComponent(k)).then(r=>r.json()).then(d=>{if(d.error){s.textContent=d.error;return}
- s.textContent=d.count+" files · "+(d.bytes/1048576).toFixed(0)+" MB";
- for(const it of d.items){const c=document.createElement("div");c.className="c";const v=(it.type||"").startsWith("video");
-  const m=v?document.createElement("video"):document.createElement("img");m.src=u(it.key)+(v?"#t=0.5":"");if(v){m.controls=true;m.preload="metadata"}else m.loading="lazy";
-  c.append(m);const i=document.createElement("div");i.className="i";
-  i.innerHTML="<b></b><br><span class=t></span><div class=n></div><a>download</a>";
-  i.querySelector("b").textContent=(it.name||"?")+(it.email?" ("+it.email+")":"");i.querySelector(".t").textContent=new Date(it.uploaded).toLocaleString()+" · "+(it.size/1048576).toFixed(1)+" MB";
-  i.querySelector(".n").textContent=it.note||"";const a=i.querySelector("a");a.href=u(it.key)+"&dl=1";c.append(i);g.append(c)}})
 </script></body></html>`;
