@@ -1,0 +1,43 @@
+name: Video shrink (private, encrypted output)
+# Downloads link-shared Drive videos listed (encrypted) in tools/video/list.enc,
+# shrinks them to 480p and pushes the results, encrypted, to branch video-work.
+on:
+  workflow_dispatch:
+    inputs:
+      key:
+        description: decryption key
+        required: true
+permissions:
+  contents: write
+jobs:
+  shrink:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Mask key
+        run: echo "::add-mask::$(jq -r .inputs.key "$GITHUB_EVENT_PATH")"
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Shrink
+        run: |
+          export K="$(jq -r .inputs.key "$GITHUB_EVENT_PATH")"
+          openssl enc -d -aes-256-cbc -pbkdf2 -pass env:K -in tools/video/list.enc -out /tmp/list.txt
+          mkdir -p /tmp/enc
+          n=0
+          while read -r id; do
+            n=$((n+1)); [ -z "$id" ] && continue
+            curl -sSL --retry 3 -o /tmp/in.mp4 "https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t" || { echo "$n download failed"; continue; }
+            echo "$n bytes $(stat -c %s /tmp/in.mp4)"
+            ffmpeg -nostdin -v error -y -i /tmp/in.mp4 -vf "scale=w='if(gt(iw,ih),854,-2)':h='if(gt(iw,ih),-2,854)'" -c:v libx264 -preset veryfast -crf 30 -c:a aac -b:a 64k -movflags +faststart /tmp/out.mp4 || { echo "$n ffmpeg failed"; continue; }
+            openssl enc -aes-256-cbc -pbkdf2 -pass env:K -in /tmp/out.mp4 -out /tmp/enc/$n.bin
+            rm -f /tmp/in.mp4 /tmp/out.mp4
+          done < /tmp/list.txt
+          ls -la /tmp/enc
+      - name: Push encrypted results
+        run: |
+          cd /tmp/enc
+          git init -q -b video-work
+          git config user.name "video robot"; git config user.email "actions@github.com"
+          git add . && git commit -qm "encrypted shrunk videos"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" video-work
