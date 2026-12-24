@@ -48,7 +48,7 @@ async function handle(req, env) {
 
   // ---------- member uploads (need the club code from the WhatsApp link) ----------
   if (p.startsWith("/api/")) {
-    const club = req.headers.get("x-club") || q.get("c") || "";
+    const club = req.headers.get("x-club") || q.get("c") || q.get("x-club") || "";
     const isAdmin = eq(req.headers.get("x-admin") || q.get("k"), env.ADMIN_KEY);
     if (!isAdmin && !eq(club, env.CLUB_CODE)) return json({ error: "This link isn't right. Please use the link from the WhatsApp group." }, 403);
     if (p === "/api/check") return json({ ok: true, open: env.OPEN !== "0", partSize: PART });
@@ -67,9 +67,9 @@ async function handle(req, env) {
       return json({ ok: true, name, email, pass: await sign(env, email), back: !!prev });
     }
     let member = null;
-    if (["/api/start", "/api/part", "/api/done"].includes(p) && !isAdmin) {
-      const email = String(req.headers.get("x-email") || "").trim().toLowerCase();
-      if (!email || !eq(req.headers.get("x-pass"), await sign(env, email))) return json({ error: "Please sign up first (name and email).", signup: true }, 401);
+    if (["/api/start", "/api/part", "/api/done", "/api/abort", "/api/mine", "/api/myfile", "/api/remove"].includes(p) && !isAdmin) {
+      const email = String(req.headers.get("x-email") || q.get("x-email") || "").trim().toLowerCase();
+      if (!email || !eq(req.headers.get("x-pass") || q.get("x-pass"), await sign(env, email))) return json({ error: "Please sign up first (name and email).", signup: true }, 401);
       member = email;
     }
 
@@ -100,6 +100,36 @@ async function handle(req, env) {
       if (!b.key || !b.key.startsWith("inbox/")) return json({ error: "bad key" }, 400);
       const o = await B.resumeMultipartUpload(b.key, b.uploadId).complete(b.parts || []);
       return json({ ok: true, key: o.key, size: o.size });
+    }
+
+    // A member can see and remove only their own files.
+    const own = async key => { if (!String(key || "").startsWith("inbox/")) return null;
+      const h = await B.head(key); return h && (isAdmin || (h.customMetadata?.email || "") === member) ? h : null; };
+    if (p === "/api/abort" && req.method === "POST") {
+      const b = await req.json(); if (!String(b.key).startsWith("inbox/")) return json({ error: "bad key" }, 400);
+      try { await B.resumeMultipartUpload(b.key, b.uploadId).abort(); } catch (e) {}
+      return json({ ok: true });
+    }
+    if (p === "/api/remove" && req.method === "POST") {
+      const b = await req.json(); const h = await own(b.key);
+      if (!h) return json({ error: "That file isn't yours or is already gone." }, 404);
+      await B.delete(b.key); return json({ ok: true });
+    }
+    if (p === "/api/mine") {
+      const items = []; let cursor;
+      do {
+        const r = await B.list({ prefix: "inbox/", cursor, include: ["customMetadata", "httpMetadata"] });
+        for (const o of r.objects) if ((o.customMetadata?.email || "") === member)
+          items.push({ key: o.key, size: o.size, uploaded: o.uploaded, type: o.httpMetadata?.contentType || "", file: o.customMetadata?.file || "" });
+        cursor = r.truncated ? r.cursor : undefined;
+      } while (cursor);
+      items.sort((a, b) => String(b.uploaded).localeCompare(String(a.uploaded)));
+      return json({ items });
+    }
+    if (p === "/api/myfile") {
+      const key = q.get("key"); if (!(await own(key))) return new Response("not found", { status: 404 });
+      const o = await B.get(key); const h = new Headers(); o.writeHttpMetadata(h); h.set("cache-control", "private, max-age=3600");
+      return new Response(o.body, { headers: h });
     }
 
     // ---------- admin ----------
@@ -191,6 +221,9 @@ textarea{min-height:58px;resize:vertical;font-size:15px}
 .warn{display:none;background:#fff3f3;border:1.5px solid #f0c2c2;color:#8a1c1c;border-radius:12px;padding:12px;margin-bottom:14px;font-size:14px}
 .notes{color:var(--muted);font-size:13px;line-height:1.5;margin-top:18px;padding:0 6px}
 .notes b{color:var(--ink)}
+.x{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid #e2d6c6;background:#fff;color:#8a1c1c;font-size:16px;font-weight:800;cursor:pointer;padding:0}
+.x:active{background:#fff3f3}.x[disabled]{opacity:.4}
+#mine{display:none;margin-top:18px}#mine summary{font-weight:700;font-size:15px;cursor:pointer}
 input[type=email]{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid #e2d6c6;border-radius:12px;background:#fffdf9}
 .step{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--red);font-weight:800;margin-bottom:10px}
 .who{background:#eef8f1;border:1.5px solid #b6dfc4;color:#14532d;border-radius:12px;padding:10px 12px;font-size:14px}.who a{color:#14532d}
@@ -218,6 +251,7 @@ input[type=email]{width:100%;font:inherit;font-size:17px;padding:12px 14px;borde
  <div class="sum" id="sum"></div>
  <ul class="list" id="list"></ul>
  <div class="done" id="done"></div>
+ <details id="mine" open><summary>Already sent (<span id="mineN">0</span>) · tap ✕ to remove</summary><ul class="list" id="mineList"></ul></details>
  </div>
 </div>
 <div class="notes">
@@ -240,7 +274,7 @@ $("#joinBtn").onclick=async()=>{const n=$("#nm").value.trim(),m=$("#em").value.t
  const b=$("#joinBtn");b.disabled=true;b.textContent="Signing up…";
  try{const r=await fetch("/api/signup",{method:"POST",headers:{"content-type":"application/json","x-club":club},body:JSON.stringify({name:n,email:m})});const d=await r.json();
   if(!r.ok)throw new Error(d.error||"Sign-up failed");
-  localStorage.setItem("rbName",d.name);localStorage.setItem("rbEmail",d.email);localStorage.setItem("rbPass",d.pass);warn("");view();window.scrollTo(0,0)}
+  localStorage.setItem("rbName",d.name);localStorage.setItem("rbEmail",d.email);localStorage.setItem("rbPass",d.pass);warn("");view();window.scrollTo(0,0);loadMine()}
  catch(e){warn(e.message)}finally{b.disabled=false;b.innerHTML="✅ Sign up &amp; continue"}};
 function warn(t){const w=$("#warn");w.textContent=t;w.style.display=t?"block":"none"}
 fetch("/api/check",{headers:{"x-club":club}}).then(r=>r.json()).then(d=>{if(d.error)warn(d.error);else if(!d.open)warn("Uploads are closed for now.")}).catch(()=>{});
@@ -248,28 +282,53 @@ $("#pickBtn").onclick=()=>{warn("");$("#files").click()};
 $("#files").onchange=e=>{const fs=[...e.target.files];e.target.value="";if(fs.length)queue(fs)};
 let Q=[],busy=0,total=0,good=0,skipped=0,failed=0;
 const fmt=b=>b>1048576?(b/1048576).toFixed(1)+" MB":Math.max(1,Math.round(b/1024))+" KB";
-function queue(fs){$("#done").style.display="none";for(const f of fs){const li=document.createElement("li");
- const isV=(f.type||"").startsWith("video")||/\\.(mp4|mov|m4v|3gp|webm|avi|mkv)$/i.test(f.name);
- let th;if(!isV&&/^image\\/(jpeg|png|webp|gif)/.test(f.type)){th=document.createElement("img");th.className="th";th.src=URL.createObjectURL(f)}else{th=document.createElement("div");th.className="th";th.textContent=isV?"🎬":"🖼️"}
- li.innerHTML='<div class="mid"><div class="nm"></div><div class="bar"><i></i></div></div><div class="st">waiting</div>';li.prepend(th);
- li.querySelector(".nm").textContent=f.name+" · "+fmt(f.size);$("#list").append(li);Q.push({f,li});total++}
+const isVid=(t,n)=>(t||"").startsWith("video")||/\\.(mp4|mov|m4v|3gp|webm|avi|mkv)$/i.test(n||"");
+function row(name,size,thumb,isV){const li=document.createElement("li");let th;
+ if(thumb){th=document.createElement("img");th.className="th";th.src=thumb}else{th=document.createElement("div");th.className="th";th.textContent=isV?"🎬":"🖼️"}
+ li.innerHTML='<div class="mid"><div class="nm"></div><div class="bar"><i></i></div></div><div class="st">waiting</div><button class="x" type="button" aria-label="Remove">✕</button>';li.prepend(th);
+ li.querySelector(".nm").textContent=name+" · "+fmt(size);return li}
+function queue(fs){$("#done").style.display="none";for(const f of fs){const isV=isVid(f.type,f.name);
+ const li=row(f.name,f.size,!isV&&/^image\\/(jpeg|png|webp|gif)/.test(f.type)?URL.createObjectURL(f):"",isV);
+ const j={f,li,state:"wait"};li.querySelector(".x").onclick=e=>{e.stopPropagation();removeJob(j)};
+ $("#list").append(li);Q.push(j);total++}
  summary();pump()}
+async function removeJob(j){const li=j.li,st=li.querySelector(".st");
+ if(j.state==="wait"||j.state==="bad"){Q=Q.filter(x=>x!==j);if(j.state==="bad")failed--;total--;li.remove()}
+ else if(j.state==="up"){j.cancel=true;st.textContent="removing…";return}
+ else if(j.state==="ok"){st.textContent="removing…";li.querySelector(".x").disabled=true;
+  try{await api("/api/remove",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:j.key})});
+   j.had?skipped--:good--;total--;li.remove()}catch(e){st.textContent="✓";li.querySelector(".x").disabled=false;warn("Couldn't remove it: "+e.message)}}
+ summary();finish()}
 function summary(){$("#sum").textContent=total?(good+skipped)+" of "+total+" done"+(failed?" · "+failed+" failed (tap to retry)":""):""}
 function pump(){while(busy<2&&Q.length){const j=Q.shift();busy++;send(j).finally(()=>{busy--;summary();pump();finish()})}}
-function finish(){if(busy||Q.length)return;const d=$("#done");d.style.display="block";
- d.innerHTML=failed?"Some files didn't go through. Tap a red one to try again.":"✓ Thank you! "+(good+skipped)+" file"+((good+skipped)==1?"":"s")+" received."+(skipped?" ("+skipped+" you'd already sent)":"")+"<br><span style='font-weight:400'>Got more? Tap the red button again.</span>"}
-async function api(path,opt={},tries=4){for(let i=0;;i++){try{const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),"x-club":club,"x-email":localStorage.getItem("rbEmail")||"","x-pass":localStorage.getItem("rbPass")||""}});const d=await r.json();if(!r.ok){const e=new Error(d.error||("HTTP "+r.status));e.hard=r.status<500;if(d.signup){localStorage.removeItem("rbPass");view()}throw e}return d}catch(e){if(e.hard||i>=tries-1)throw e;await new Promise(z=>setTimeout(z,1500*(i+1)))}}}
-async function send(j){const {f,li}=j,bar=li.querySelector(".bar i"),st=li.querySelector(".st");li.className="";st.textContent="0%";
- try{const s=await api("/api/start",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:localStorage.getItem("rbName"),note:$("#note").value,file:f.name,size:f.size,type:f.type,lastModified:f.lastModified})});
-  if(s.exists){bar.style.width="100%";st.textContent="✓ had it";li.className="ok";skipped++;return}
+function finish(){const d=$("#done");if(busy||Q.length||!total){if(!total)d.style.display="none";return}d.style.display="block";
+ d.innerHTML=failed?"Some files didn't go through. Tap a red one to try again.":"✓ Thank you! "+(good+skipped)+" file"+((good+skipped)==1?"":"s")+" received."+(skipped?" ("+skipped+" you'd already sent)":"")+"<br><span style='font-weight:400'>Wrong one? Tap ✕ to remove it. Got more? Tap the red button again.</span>"}
+const auth=()=>({"x-club":club,"x-email":localStorage.getItem("rbEmail")||"","x-pass":localStorage.getItem("rbPass")||""});
+async function api(path,opt={},tries=4){for(let i=0;;i++){try{const r=await fetch(path,{...opt,headers:{...(opt.headers||{}),...auth()}});const d=await r.json();if(!r.ok){const e=new Error(d.error||("HTTP "+r.status));e.hard=r.status<500;if(d.signup){localStorage.removeItem("rbPass");view()}throw e}return d}catch(e){if(e.hard||i>=tries-1)throw e;await new Promise(z=>setTimeout(z,1500*(i+1)))}}}
+async function send(j){const {f,li}=j,bar=li.querySelector(".bar i"),st=li.querySelector(".st");li.className="";st.textContent="0%";j.state="up";let s;
+ const gone=async()=>{if(s&&s.uploadId)api("/api/abort",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:s.key,uploadId:s.uploadId})},1).catch(()=>{});total--;li.remove();j.state="gone"};
+ try{s=await api("/api/start",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({name:localStorage.getItem("rbName"),note:$("#note").value,file:f.name,size:f.size,type:f.type,lastModified:f.lastModified})});
+  if(j.cancel){s.exists?0:0;if(s.exists){total--;li.remove();j.state="gone";return}return gone()}
+  if(s.exists){bar.style.width="100%";st.textContent="✓ had it";li.className="ok";skipped++;j.state="ok";j.had=true;j.key=s.key;return}
   const P=s.partSize,n=Math.max(1,Math.ceil(f.size/P)),parts=[];
-  for(let k=0;k<n;k++){const blob=f.slice(k*P,Math.min(f.size,(k+1)*P));
+  for(let k=0;k<n;k++){if(j.cancel)return gone();const blob=f.slice(k*P,Math.min(f.size,(k+1)*P));
    const r=await api("/api/part?key="+encodeURIComponent(s.key)+"&id="+encodeURIComponent(s.uploadId)+"&n="+(k+1),{method:"PUT",body:blob});
    parts.push({partNumber:r.partNumber,etag:r.etag});const pc=Math.round((k+1)/n*100);bar.style.width=pc+"%";st.textContent=pc+"%"}
+  if(j.cancel)return gone();
   await api("/api/done",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:s.key,uploadId:s.uploadId,parts})});
-  st.textContent="✓";li.className="ok";good++}
- catch(e){li.className="bad";st.textContent="retry ↻";failed++;li.title=e.message;if(e.message&&e.hard)warn(e.message);
-  li.onclick=()=>{li.onclick=null;failed--;Q.push(j);summary();pump()}}}
+  st.textContent="✓";li.className="ok";good++;j.state="ok";j.key=s.key}
+ catch(e){if(j.cancel)return gone();li.className="bad";st.textContent="retry ↻";failed++;j.state="bad";li.title=e.message;if(e.message&&e.hard)warn(e.message);
+  li.onclick=()=>{li.onclick=null;failed--;j.state="wait";Q.push(j);summary();pump()}}}
+// Files this member sent before (on any visit), each with its own ✕.
+async function loadMine(){if(!localStorage.getItem("rbPass"))return;try{const d=await api("/api/mine",{},2);const box=$("#mine"),ul=$("#mineList");ul.innerHTML="";
+ box.style.display=d.items.length?"block":"none";$("#mineN").textContent=d.items.length;
+ for(const it of d.items){const isV=isVid(it.type,it.file);const q=new URLSearchParams({key:it.key,...auth()});
+  const li=row(it.file||it.key.split("/").pop(),it.size,isV?"":"/api/myfile?"+q,isV);li.className="ok";li.querySelector(".bar i").style.width="100%";
+  const st=li.querySelector(".st");st.textContent="✓ sent";
+  li.querySelector(".x").onclick=async()=>{st.textContent="removing…";try{await api("/api/remove",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:it.key})});li.remove();
+   const n=ul.children.length;$("#mineN").textContent=n;if(!n)box.style.display="none"}catch(e){st.textContent="✓ sent";warn("Couldn't remove it: "+e.message)}};
+  ul.append(li)}}catch(e){}}
+loadMine();
 </script></body></html>`;
 
 // ======================================================================
