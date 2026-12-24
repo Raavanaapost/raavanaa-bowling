@@ -239,7 +239,7 @@ input[type=email]{width:100%;font:inherit;font-size:17px;padding:12px 14px;borde
  <input type="text" id="nm" autocomplete="name" placeholder="e.g. Myooran" maxlength="40">
  <label for="em" style="margin-top:14px">Your email</label>
  <input type="email" id="em" autocomplete="email" inputmode="email" placeholder="you@example.com" maxlength="120">
- <div class="hint">You only do this once on this phone. Your email tells us who sent each photo. It stays with the club and isn't shared.</div>
+ <div class="hint">You only do this once.</div>
  <button class="pick" id="joinBtn" type="button">✅ Sign up &amp; continue</button>
  </div>
  <div id="up" style="display:none">
@@ -247,7 +247,7 @@ input[type=email]{width:100%;font:inherit;font-size:17px;padding:12px 14px;borde
  <div class="who">✓ Signed up as <b id="whoN"></b><br><span id="whoE"></span> · <a href="#" id="notMe">not you?</a></div>
  <label for="note" style="margin-top:14px">Anything to tell us? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
  <textarea id="note" maxlength="300" placeholder="Which week, who's in it, Christmas party…"></textarea>
- <div class="hint">Pick as many as you like, check them, then tap the green <b>Post</b> button. Nothing is sent until you tap Post.</div>
+ <div class="hint">Pick your photos, then tap <b>Post</b>.</div>
  <button class="pick" id="pickBtn" type="button">📷 Choose photos &amp; videos</button>
  <input type="file" id="files" multiple accept="image/*,video/*">
  <button class="pick post" id="postBtn" type="button" style="display:none">⬆️ Post</button>
@@ -258,9 +258,7 @@ input[type=email]{width:100%;font:inherit;font-size:17px;padding:12px 14px;borde
  </div>
 </div>
 <div class="notes">
- After you tap Post, <b>keep this page open</b> until it says ✅ Posted. Big videos can take a few minutes.<br>
- Photos are checked before anything goes on <b>raavanaabowling.com</b>, so nothing is posted straight away. Repeats are skipped automatically.<br>
- Please don't share photos of children here.
+ After you tap Post, keep this page open until it says ✅ Posted.
 </div></main>
 <script>
 const $=s=>document.querySelector(s);
@@ -299,7 +297,7 @@ function queue(fs){$("#done").style.display="none";for(const f of fs){const isV=
 // Attached files wait here until the member taps Post.
 function attachUI(){const b=$("#postBtn"),n=P.length;b.style.display=n?"flex":"none";
  b.textContent="⬆️ Post "+n+" file"+(n==1?"":"s");$("#pickBtn").innerHTML=n||busy||Q.length?"➕ Add more photos &amp; videos":"📷 Choose photos &amp; videos";
- if(!posting)$("#sum").textContent=n?n+" attached · check them, tap ✕ to drop one, then Post":""}
+ if(!posting)$("#sum").textContent=n?n+" attached":""}
 function post(){if(!P.length)return;posting=true;for(const j of P){Q.push(j);total++;j.li.querySelector(".st").textContent="waiting"}P=[];attachUI();summary();pump()}
 async function removeJob(j){const li=j.li,st=li.querySelector(".st");
  if(P.includes(j)){P=P.filter(x=>x!==j);li.remove();attachUI();return}
