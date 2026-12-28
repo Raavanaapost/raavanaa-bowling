@@ -658,6 +658,27 @@ section{padding-block:clamp(48px,7vw,88px)}
 .wn-g .m{grid-column:2;color:var(--muted);font-size:.95rem;line-height:1.45}
 .wn-sum{text-align:center;margin:0 0 14px;line-height:1.5}
 @media (max-width:560px){.wn-t .gcol{display:none}.wn-t.wn-run .gcol{display:table-cell}}
+/* Kingpin Coins (#coins): call-your-shot coin game, virtual coins only (SURESH 28 Dec 2026) */
+.kc{--up:#17603a;--down:#a01318;display:flex;flex-direction:column;gap:clamp(30px,4vw,46px)}
+.kc-intro{max-width:760px;margin:0 auto;text-align:center;line-height:1.55;font-size:1.05rem}
+.kc-intro b{color:var(--ink-accent)}
+.kc-tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:760px;margin:14px auto 0}
+.kc-tier{border:1px solid var(--line);border-top:3px solid var(--gold);background:var(--alley-2);padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:3px;min-width:0}
+.kc-tier b{font:900 1.55rem/1 var(--display);color:var(--pin)}
+.kc-tier span{font-size:.88rem;color:var(--muted);line-height:1.3}
+.kc-t td.up{color:var(--up);font-weight:700}.kc-t td.down{color:var(--down);font-weight:700}.kc-t td.zero{color:var(--muted)}
+.kc-t td.coins{font:900 1.15rem/1 var(--display);color:var(--pin)}
+.kc-t tbody tr:first-child td.coins::after{content:" \1F451";font-size:.9rem}
+.kc-badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--gold);color:#1a1005;font:700 .68rem/1.5 var(--label);letter-spacing:.06em;text-transform:uppercase;vertical-align:2px}
+.kc-calls{display:flex;flex-direction:column;gap:8px}
+.kc-call{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;border:1px solid var(--line);border-left:4px solid var(--gold);background:var(--alley-2);padding:11px 14px}
+.kc-call.hit{border-left-color:var(--up)}.kc-call.miss{border-left-color:var(--down)}
+.kc-call .h{font-weight:700}
+.kc-call .r{font:700 .82rem/1 var(--label);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.kc-call.hit .r{color:var(--up)}.kc-call.miss .r{color:var(--down)}.kc-call .r.p{color:var(--muted)}
+.kc-call .m{grid-column:1/-1;color:var(--muted);font-size:.95rem;line-height:1.45}
+.kc-empty{border:1px dashed var(--gold-deep);background:var(--alley-2);padding:16px;text-align:center;line-height:1.5}
+@media (max-width:560px){.kc-tiers{grid-template-columns:repeat(2,minmax(0,1fr))}.kc-t .opt{display:none}.kc-t th,.kc-t td{padding:11px 6px}.kc-t thead th{letter-spacing:.06em;font-size:.72rem}}
 .tb-arch{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .tb-arch details{border:1px solid var(--line);background:var(--alley-2)}
 .tb-arch summary{cursor:pointer;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font:700 1.02rem/1.3 var(--body)}
@@ -2463,6 +2484,60 @@ section{padding-block:clamp(48px,7vw,88px)}
   </section>
 </div>
 
+<!-- ───────── KINGPIN COINS (#coins): call your shot, virtual coins only (not in the menu: open with #coins) ───────── -->
+<div class="page" data-page="coins" hidden>
+  <div class="page-title"><div class="wrap">
+    <p class="label">Raavanaa League · Just for fun</p>
+    <h1 class="gold-text">Kingpin Coins</h1>
+  </div></div>
+  <section>
+    <div class="wrap kc">
+      <div>
+        <p class="kc-intro">Call your score before a game, put coins on it, and bowl it. <b>The higher you aim above your own average, the more you win.</b> Friends can back your call. Coins are play money only: they can't be bought, sold or swapped for cash.</p>
+        <div class="kc-tiers" aria-label="What a call pays">
+          <div class="kc-tier"><b>×1</b><span>At your average up to 14 over</span></div>
+          <div class="kc-tier"><b>×2</b><span>15 to 29 pins over your average</span></div>
+          <div class="kc-tier"><b>×3</b><span>30 to 49 pins over</span></div>
+          <div class="kc-tier"><b>×5</b><span>50 or more over</span></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="royal-head"><span class="orn"></span><p class="label"><svg class="icon"><use href="#i-crown"/></svg>Coin Table</p><span class="orn"></span></div>
+        <div class="table-scroll"><table class="data kc-t" id="kc-table"><thead></thead><tbody></tbody></table></div>
+        <p class="court-note" id="kc-table-note" style="margin:12px 0 0"></p>
+      </div>
+
+      <div>
+        <div class="royal-head"><span class="orn"></span><p class="label"><svg class="icon"><use href="#i-crown"/></svg>Your Targets</p><span class="orn"></span></div>
+        <p class="wn-c" id="kc-target-note"></p>
+        <div class="table-scroll"><table class="data kc-t" id="kc-targets"><thead></thead><tbody></tbody></table></div>
+      </div>
+
+      <div>
+        <div class="royal-head"><span class="orn"></span><p class="label"><svg class="icon"><use href="#i-crown"/></svg>Calls Week by Week</p><span class="orn"></span></div>
+        <div class="filters" id="kc-weeks" role="group" aria-label="Choose a league night"></div>
+        <div id="kc-week"></div>
+      </div>
+
+      <div class="wn-rule">
+        <p class="wn-h">How it works</p>
+        <ul>
+          <li><b>Start:</b> everyone gets 1,000 coins, plus 100 coins every league night, so nobody is ever out.</li>
+          <li><b>Call your shot:</b> before the game starts, post in the main WhatsApp group, for example "Suresh, game 3, 190, 100 coins". Up to 200 coins a call and one call per game. Calls posted after the first ball of that game don't count.</li>
+          <li><b>Your average:</b> your league average from all your games before that night, as on the League Stats page. It doesn't change during the night. New bowlers with fewer than 6 league games use their blind score, or 140 if they have none. Your call must be at least your average.</li>
+          <li><b>Win or lose:</b> bowl your called score or more and you win your coins times the number above (100 coins on a ×3 call wins 300). Miss it and you lose the coins you put on it. Blind scores don't help here: only the pins you knock down count.</li>
+          <li><b>Back a friend:</b> anyone can put up to 200 coins on someone else's call, any time before that game starts ("I'm in, 50 on Suresh"). You win or lose at the same rate as the bowler. You can only back a player, never bet against one, so the whole group cheers for every call.</li>
+          <li><b>Practice pays:</b> post a photo of a practice game score in the group and get 50 coins, up to twice a week.</li>
+          <li><b>Bragging rights:</b> a ×3 or ×5 call that comes good earns a <span class="kc-badge">Called it!</span> badge. Whoever has the most coins at the end of the season is crowned <b>Coin King</b>.</li>
+          <li>You can't put up more coins than you have. If a bowler doesn't bowl the game they called, the call is off and everyone keeps their coins.</li>
+          <li>Coins are not money and have nothing to do with the $2 Winnings Bank.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
 <!-- ───────── VIRTUAL MEDALS (on the site but not linked yet: open with #virtual-medals) ───────── -->
 <div class="page" data-page="virtual-medals" hidden>
   <iframe class="emb-page" data-emb="emb-vm" title="Kingpins Virtual Medals"></iframe>
@@ -2527,7 +2602,7 @@ section{padding-block:clamp(48px,7vw,88px)}
 
 <script>
 (function(){
-  var PAGES=["home","about","clash","crew","stats","records","cross-lanes","rules","gallery","registration","season-medals","virtual-medals","team-balancer","winnings","join","gta-bowling","moments"];
+  var PAGES=["home","about","clash","crew","stats","records","cross-lanes","rules","gallery","registration","season-medals","virtual-medals","team-balancer","winnings","join","gta-bowling","moments","coins"];
   var head=document.getElementById("site-head"), btn=document.getElementById("menu-btn"), lane=document.getElementById("lane");
   function show(name, scroll){
     if(PAGES.indexOf(name)<0) name="home";
@@ -4523,6 +4598,82 @@ section{padding-block:clamp(48px,7vw,88px)}
       document.getElementById("wn-week").innerHTML=html;
     }
     document.getElementById("wn-weeks").addEventListener("click",function(e){ var b=e.target.closest("[data-w]"); if(!b) return; cur=+b.dataset.w; draw(); });
+    draw();
+  })();
+  /* Kingpin Coins (#coins): call your shot, virtual coins only, separate from the $2 bank (SURESH 28 Dec 2026).
+     Calls come from the WhatsApp group (SURESH sends a screenshot each week). Add them to KC_CALLS:
+       {w:13, g:3, n:"Suresh", t:190, bets:{Suresh:100, Sasi:50}}   (n = the bowler; bets = who put coins on the call, the bowler included if he did)
+     Practice bonuses go in KC_BONUS: {w:13, n:"Suresh", c:50, why:"Practice score"}.
+     The page settles every call itself from GAMES: hit = the bowler's own score >= t. */
+  (function(){
+    var KC_FROM=13, KC_START=1000, KC_WEEKLY=100, KC_NEW=140, KC_NEW_GAMES=6;
+    var KC_CALLS=[
+    ];
+    var KC_BONUS=[
+    ];
+    var tb=document.getElementById("kc-table"); if(!tb) return;
+    function n0(v){ return Math.round(v).toLocaleString(); }
+    function signed(v){ return v>0?"+"+n0(v):v<0?"−"+n0(-v):"0"; }
+    function cls(v){ return v>0?"up":v<0?"down":"zero"; }
+    /* the average a call is measured against: all league games before week w, cut to a whole pin */
+    function base(n,w){
+      var sc=GAMES.filter(function(r){ return r.n===n && r.w<w; }).map(function(r){return r.s;});
+      if(sc.length>=KC_NEW_GAMES) return {avg:Math.floor(sum(sc)/sc.length), games:sc.length};
+      var bl=0; Object.keys(BLINDS).forEach(function(k){ if(BLINDS[k][n]) bl=BLINDS[k][n]; });
+      return {avg:bl||KC_NEW, games:sc.length, isNew:true};
+    }
+    function mult(over){ return over<0?0:over<15?1:over<30?2:over<50?3:5; }
+    function settle(c){
+      var b=base(c.n,c.w), over=c.t-b.avg, m=mult(over), row=GAMES.filter(function(r){ return r.w===c.w && r.g===c.g && r.n===c.n; })[0];
+      var played=GAMES.some(function(r){ return r.w===c.w && r.g===c.g; });
+      var st=!m?"void":row?(row.s>=c.t?"hit":"miss"):played?"void":"pending";
+      var res={}; Object.keys(c.bets||{}).forEach(function(p){ var s=c.bets[p]; res[p]=st==="hit"?s*m:st==="miss"?-s:0; });
+      return {c:c, b:b, m:m, s:row?row.s:null, st:st, res:res};
+    }
+    var S=KC_CALLS.map(settle);
+    var lastW=Math.max.apply(null,GAMES.map(function(r){return r.w;})), nights=Math.max(0,lastW-KC_FROM+1);
+    /* who is on the table: everyone who bowled in the last four league nights, plus anyone with a call, a bet or a bonus */
+    var who={};
+    GAMES.forEach(function(r){ if(r.w>lastW-4) who[r.n]=1; });
+    KC_CALLS.forEach(function(c){ who[c.n]=1; Object.keys(c.bets||{}).forEach(function(p){ who[p]=1; }); });
+    KC_BONUS.forEach(function(b){ who[b.n]=1; });
+    var P={}; Object.keys(who).forEach(function(n){ P[n]={n:n, coins:KC_START+KC_WEEKLY*nights, made:0, hit:0, won:0, best:0, badge:false, wk:0}; });
+    KC_BONUS.forEach(function(b){ P[b.n].coins+=b.c; if(b.w===lastW) P[b.n].wk+=b.c; });
+    S.forEach(function(x){
+      if(x.st==="hit"||x.st==="miss"){ var p=P[x.c.n]; p.made++; if(x.st==="hit"){ p.hit++; if(x.m>=3) p.badge=true; if(x.c.t>p.best) p.best=x.c.t; } }
+      Object.keys(x.res).forEach(function(n){ P[n].coins+=x.res[n]; if(x.c.w===lastW) P[n].wk+=x.res[n]; });
+    });
+    var rows=Object.keys(P).map(function(n){return P[n];}).sort(function(a,b){ return b.coins-a.coins||b.hit-a.hit||a.n.localeCompare(b.n); });
+    tb.querySelector("thead").innerHTML='<tr><th class="l">#</th><th class="l">Player</th><th>Coins</th><th class="opt">Last night</th><th>Calls</th></tr>';
+    tb.querySelector("tbody").innerHTML=rows.map(function(p,i){
+      return '<tr><td class="l pos">'+(i+1)+'</td><td class="l"><b>'+esc(p.n)+'</b>'+(p.badge?'<span class="kc-badge">Called it!</span>':'')+'</td><td class="coins">'+n0(p.coins)+'</td><td class="opt '+cls(p.wk)+'">'+(lastW>=KC_FROM?signed(p.wk):'–')+'</td><td>'+(p.made?p.hit+' of '+p.made:'–')+'</td></tr>';
+    }).join("");
+    document.getElementById("kc-table-note").textContent=lastW<KC_FROM
+      ? "Everyone starts with "+n0(KC_START)+" coins. The game starts on week "+KC_FROM+", and the first 100-coin top-up lands that night."
+      : "After week "+lastW+". Calls made shows how many of a player's own calls came good. The top of the table at the end of the season is the Coin King.";
+    /* targets for the next league night */
+    var next=lastW+1, tg=Object.keys(P).map(function(n){ return {n:n, b:base(n,next)}; }).sort(function(a,b){ return b.b.avg-a.b.avg||a.n.localeCompare(b.n); });
+    var tt=document.getElementById("kc-targets");
+    tt.querySelector("thead").innerHTML='<tr><th class="l">Player</th><th>Avg ×1</th><th>×2</th><th>×3</th><th>×5</th></tr>';
+    tt.querySelector("tbody").innerHTML=tg.map(function(x){ var a=x.b.avg;
+      return '<tr><td class="l"><b>'+esc(x.n)+'</b></td><td>'+a+(x.b.isNew?'*':'')+'</td><td>'+(a+15)+'</td><td>'+(a+30)+'</td><td><b>'+(a+50)+'</b></td></tr>'; }).join("");
+    document.getElementById("kc-target-note").textContent="For week "+next+": call at least the score in a column to get that pay-out. Calling your average or up to 14 over pays ×1. * = new bowler, using the blind score (or "+KC_NEW+") until 6 league games.";
+    /* calls week by week */
+    var weeks=S.map(function(x){return x.c.w;}).filter(function(v,i,a){return a.indexOf(v)===i;}).sort(function(a,b){return a-b;}), cur=weeks[weeks.length-1];
+    function draw(){
+      var box=document.getElementById("kc-week"), bar=document.getElementById("kc-weeks");
+      if(!weeks.length){ bar.hidden=true; box.innerHTML='<p class="kc-empty">No calls yet. Post the first one in the group before a game on week '+KC_FROM+'.</p>'; return; }
+      bar.innerHTML=weeks.map(function(w){return '<button type="button" class="chip" data-w="'+w+'" aria-pressed="'+(w===cur)+'">Week '+w+'</button>';}).join("");
+      var list=S.filter(function(x){return x.c.w===cur;}).sort(function(a,b){ return a.c.g-b.c.g||a.c.n.localeCompare(b.c.n); });
+      box.innerHTML='<div class="kc-calls">'+list.map(function(x){
+        var tag=x.st==="hit"?"Called it":x.st==="miss"?"Missed":x.st==="void"?"Call off":"To bowl";
+        var who=Object.keys(x.res).map(function(n){ return esc(n)+' '+(x.st==="pending"?x.c.bets[n]+' coins':signed(x.res[n])); }).join(", ");
+        var how=x.st==="hit"||x.st==="miss"?'bowled '+x.s:x.st==="void"?(x.m?'did not bowl this game':'below average, not counted'):'';
+        return '<div class="kc-call '+x.st+'"><span class="h">'+esc(x.c.n)+' · Game '+x.c.g+' · called '+x.c.t+' (×'+x.m+')</span><span class="r'+(x.st==="pending"||x.st==="void"?' p':'')+'">'+tag+'</span>'+
+          '<span class="m">'+(how?how+'. ':'')+'Average '+x.b.avg+'. '+(who?'Coins: '+who+'.':'')+'</span></div>';
+      }).join("")+'</div>';
+    }
+    document.getElementById("kc-weeks").addEventListener("click",function(e){ var b=e.target.closest("[data-w]"); if(!b) return; cur=+b.dataset.w; draw(); });
     draw();
   })();
   show(location.hash.slice(1),false);
